@@ -10,7 +10,6 @@ import {
 import { getFeaturedAlumni } from "@/lib/cast-server";
 import { toVideoEmbed } from "@/lib/video-embed";
 import { CREATIVE_DISCIPLINES } from "@/lib/sessions-experience";
-import { getPageCopy } from "@/lib/content";
 import { SessionsCinematicHero } from "@/components/sessions/SessionsCinematicHero";
 import { VolumeBrowser } from "@/components/sessions/VolumeBrowser";
 import { FeaturedSpotlight } from "@/components/sessions/FeaturedSpotlight";
@@ -43,9 +42,8 @@ export default async function SessionsPage() {
   const acceptedByVolumePromise = volumesPromise.then((volumes) =>
     countAcceptedApplicationsByVolume(volumes.map((volume) => volume.id))
   );
-  const [volumes, pageCopy, alumni, acceptedByVolume] = await Promise.all([
+  const [volumes, alumni, acceptedByVolume] = await Promise.all([
     volumesPromise,
-    getPageCopy(),
     getFeaturedAlumni().catch(() => []),
     acceptedByVolumePromise,
   ]);
@@ -117,8 +115,6 @@ export default async function SessionsPage() {
       <SessionsFinalCTA
         volume={featured}
         canApply={featuredCanApply}
-        fallbackLabel={pageCopy.sessionsCta.primaryLabel}
-        fallbackHref={pageCopy.sessionsCta.primaryHref}
       />
 
       {featured && featuredCanApply && (

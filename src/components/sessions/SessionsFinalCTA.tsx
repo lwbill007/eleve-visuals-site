@@ -6,13 +6,9 @@ import { Button } from "@/components/ui/Button";
 export function SessionsFinalCTA({
   volume,
   canApply,
-  fallbackLabel,
-  fallbackHref,
 }: {
   volume: SessionVolumeDTO | null;
   canApply: boolean;
-  fallbackLabel: string;
-  fallbackHref: string;
 }) {
   const backdrop = volume ? volume.bannerImage || resolveSessionPosterImage(volume) : null;
   const showApply = !!(volume && canApply);
@@ -31,14 +27,26 @@ export function SessionsFinalCTA({
       <div className="relative section-padding py-28 md:py-40">
         <div className="container-wide">
           <div className="max-w-5xl border-t border-cream/20 pt-6">
-          <p className="label-caps mb-6 text-accent">The next casting call</p>
+          <p className="label-caps mb-6 text-accent">
+            {showApply ? "The next casting call" : "Work with ÉLEVÉ"}
+          </p>
           <h2 className="font-display text-[clamp(3.4rem,7vw,7.5rem)] leading-[0.9] tracking-[-0.045em] text-balance text-cream">
-            Every creative has a moment where everything changes.
-            <span className="block text-accent">This could be yours.</span>
+            {showApply ? (
+              <>
+                Every creative has a moment where everything changes.
+                <span className="block text-accent">This could be yours.</span>
+              </>
+            ) : (
+              <>
+                Applications are closed.
+                <span className="block text-accent">The conversation is open.</span>
+              </>
+            )}
           </h2>
           <p className="body-lg mt-7 max-w-xl">
-            The cast is curated. The spots are limited. If you&rsquo;ve been waiting for a reason to
-            create something that lasts — this is it.
+            {showApply
+              ? "The cast is curated. The spots are limited. If you’ve been waiting for a reason to create something that lasts — this is it."
+              : "We’re not casting right now. If you have a project, a collaboration or a question, send us a note."}
           </p>
           <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row">
             {showApply ? (
@@ -51,8 +59,8 @@ export function SessionsFinalCTA({
                 </Button>
               </>
             ) : (
-              <Button variant="primary" size="lg" href={fallbackHref}>
-                {fallbackLabel}
+              <Button variant="primary" size="lg" href="/contact">
+                Get in Touch
               </Button>
             )}
           </div>
