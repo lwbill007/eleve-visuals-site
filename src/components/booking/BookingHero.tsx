@@ -20,7 +20,7 @@ export function BookingHero({
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(184,168,138,0.08)_0%,transparent_55%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(184,168,138,0.04)_0%,transparent_50%)]" />
 
-      <div className="relative z-10 section-padding pb-12 pt-32 md:pb-16">
+      <div className="relative z-10 section-padding pb-12! pt-32! md:pb-16! md:pt-40!">
         <div className="container-wide">
           <motion.p
             initial={{ opacity: 0, y: 12 }}

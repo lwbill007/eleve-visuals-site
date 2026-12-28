@@ -77,7 +77,6 @@ export default async function PortfolioProjectPage({
       <JsonLd data={schemas} />
       <PortfolioDetailView
         project={project}
-        prev={adjacent.prev}
         next={adjacent.next}
         responseTime={siteResponseTime(site)}
       />

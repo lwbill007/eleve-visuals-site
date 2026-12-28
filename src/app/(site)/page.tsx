@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import {
   getAboutContent,
@@ -13,6 +14,7 @@ import {
 import { getFeaturedSessionVolume, getSessionVolumeById } from "@/lib/session-volumes";
 import { HomeAnnouncementBanner } from "@/components/home/HomeAnnouncementBanner";
 import { HomeHero } from "@/components/home/HomeHero";
+import { HomeFilmStrip, type StripFrame } from "@/components/home/HomeFilmStrip";
 import { HomeTrustBar } from "@/components/home/HomeTrustBar";
 import { HomeStats } from "@/components/home/HomeStats";
 import { HomeFeaturedWork } from "@/components/home/HomeFeaturedWork";
@@ -22,7 +24,11 @@ import { HomeFounderIntro } from "@/components/home/HomeFounderIntro";
 import { HomeWhyEleve } from "@/components/home/HomeWhyEleve";
 import { HomeProcessTimeline } from "@/components/home/HomeProcessTimeline";
 import { HomeTestimonials } from "@/components/home/HomeTestimonials";
+import { HomeOriginals } from "@/components/home/HomeOriginals";
+import { HomeNetwork } from "@/components/home/HomeNetwork";
+import { getLibrary, getOpenCalls } from "@/lib/productions-server";
 import { HomeFinalCta } from "@/components/home/HomeFinalCta";
+import { resolvePortfolioCoverImage } from "@/lib/portfolio-utils";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildReviewSchemas } from "@/lib/seo/structured-data";
 import { siteResponseTime } from "@/lib/seo/page-metadata";
@@ -70,7 +76,7 @@ function orderedSections(sections: { id: string; enabled: boolean }[]) {
 }
 
 export default async function HomePage() {
-  const [hero, homepage, featured, services, brandStory, testimonials, site, about, seasonal] =
+  const [hero, homepage, featured, services, brandStory, testimonials, site, about, seasonal, library, openCalls] =
     await Promise.all([
       getHeroContent(),
       getHomepageContent(),
@@ -81,6 +87,8 @@ export default async function HomePage() {
       getSiteConfig(),
       getAboutContent(),
       getPublicSeasonalState(),
+      getLibrary().catch(() => []),
+      getOpenCalls().catch(() => []),
     ]);
   // Seasonal overlay: null in Default ÉLEVÉ, so the original homepage renders unchanged.
   const campaign = seasonal.campaign;
@@ -108,6 +116,18 @@ export default async function HomePage() {
     featuredSession = await getFeaturedSessionVolume();
   }
 
+  // The strip opens on the hero photo, then alternates client work with frames from productions.
+  const work = featuredWork.flatMap((item): StripFrame[] => {
+    const src = resolvePortfolioCoverImage(item.image, item.gallery);
+    return src ? [{ src, alt: item.imageAlt || item.title, href: `/portfolio/${item.slug}` }] : [];
+  });
+  const stills = library.flatMap((item): StripFrame[] =>
+    item.stills.slice(0, 4).map((src, i) => ({ src, alt: `${item.title}, frame ${i + 1}`, href: `/originals/${item.slug}` })),
+  );
+  const mixed: StripFrame[] = hero.image ? [{ src: hero.image, alt: hero.imageAlt || "ÉLEVÉ Visuals", href: "/portfolio" }] : [];
+  for (let i = 0; i < Math.max(work.length, stills.length); i++) mixed.push(...[work[i], stills[i]].filter(Boolean));
+  const frames = mixed.filter((f, i) => mixed.findIndex((o) => o.src === f.src) === i).slice(0, 10);
+
   const sectionMap: Record<string, React.ReactNode> = {
     stats: (
       <HomeStats
@@ -120,15 +140,12 @@ export default async function HomePage() {
       <HomeFeaturedWork
         key="featured-work"
         items={featuredWork}
-        copy={homepage.copy.featuredWork}
-        filters={homepage.workFilters}
       />
     ),
     services: (
       <HomeServicesPreview
         key="services"
         services={services}
-        copy={homepage.copy.services}
       />
     ),
     sessions: featuredSession ? (
@@ -138,6 +155,8 @@ export default async function HomePage() {
         copy={homepage.copy.sessions}
       />
     ) : null,
+    originals: <HomeOriginals key="originals" items={library} />,
+    network: <HomeNetwork key="network" openCalls={openCalls.length} />,
     founder: <HomeFounderIntro key="founder" about={about} />,
     "brand-story": (
       <HomeWhyEleve
@@ -163,12 +182,15 @@ export default async function HomePage() {
         copy={homepage.copy.testimonials}
       />
     ),
-    cta: <HomeFinalCta key="cta" copy={homepage.copy.cta} />,
+    cta: (
+      <Fragment key="cta">
+        <HomeTrustBar testimonials={testimonials} content={homepage.trustBar} responseTime={siteResponseTime(site)} />
+        <HomeFinalCta copy={homepage.copy.cta} />
+      </Fragment>
+    ),
   };
 
   const reviews = buildReviewSchemas(site, testimonials);
-
-  const responseTime = siteResponseTime(site);
 
   return (
     <>
@@ -177,16 +199,15 @@ export default async function HomePage() {
       {campaign?.sections.hero ? (
         <SeasonalHero campaign={campaign} placement="home" showAnnouncement />
       ) : (
-        <HomeHero hero={hero} experimentId={homepage.experiment?.id} />
+        hero.videoUrl || frames.length < 4 ? (
+          <HomeHero hero={hero} experimentId={homepage.experiment?.id} />
+        ) : (
+          <HomeFilmStrip hero={hero} frames={frames} experimentId={homepage.experiment?.id} />
+        )
       )}
       {campaign?.sections.experience ? (
         <SeasonalExperience campaign={campaign} placement="home" />
       ) : null}
-      <HomeTrustBar
-        testimonials={testimonials}
-        content={homepage.trustBar}
-        responseTime={responseTime}
-      />
       {orderedSections(homepage.sections)
         .map((s) => sectionMap[s.id])
         .filter(Boolean)}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/ui/Section";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { FAQ } from "@/components/sections/FAQ";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -18,6 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
       "Get in touch with ÉLEVÉ Visuals for photography, videography, and creative direction inquiries.",
     path: "/contact",
   });
+}
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 border-b border-ink/30 py-4 sm:grid-cols-[10rem_1fr] sm:items-baseline">
+      <dt>{label}</dt>
+      <dd className="min-w-0 font-display text-2xl leading-snug">{children}</dd>
+    </div>
+  );
 }
 
 export default async function ContactPage() {
@@ -40,82 +48,37 @@ export default async function ContactPage() {
   return (
     <>
       <JsonLd data={schemas} />
-      <PageHero
-        eyebrow="Contact"
-        headline={contactPage.headline}
-        subheadline={contactPage.subheadline}
-        compact
-      />
-
-      <section className="section-padding pt-0">
-        <div className="container-wide">
-          <div className="grid gap-16 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="space-y-8 lg:sticky lg:top-28">
-                {siteConfig.email ? <div>
-                  <p className="label-caps mb-3">Email</p>
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="font-display text-xl text-cream transition-colors hover:text-accent sm:text-2xl break-words"
-                  >
-                    {siteConfig.email}
-                  </a>
-                </div> : null}
-
-                <div>
-                  <p className="label-caps mb-3">Instagram</p>
-                  <a
-                    href={siteConfig.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-display text-xl text-cream transition-colors hover:text-accent sm:text-2xl break-words"
-                  >
-                    @{siteConfig.instagram}
-                  </a>
-                </div>
-
-                <div>
-                  <p className="label-caps mb-3">Service Area</p>
-                  <p className="text-sm text-fog">{siteConfig.serviceArea}</p>
-                </div>
-
-                <div>
-                  <p className="label-caps mb-3">Response Time</p>
-                  <p className="text-sm text-fog">{siteConfig.responseTime}</p>
-                </div>
-
-                {testimonial && <TrustSnippet testimonial={testimonial} />}
-
-                <div className="border border-stone/40 p-6">
-                  <p className="mb-2 text-sm text-cream-dim">{contactPage.formNote}</p>
-                  <Link
-                    href={contactPage.bookingLink}
-                    className="text-xs tracking-[0.2em] text-accent uppercase link-underline"
-                  >
-                    Go to booking form →
-                  </Link>
-                </div>
-
-                {contactPage.calendarUrl && (
-                  <div className="border border-stone/40 p-6">
-                    <p className="label-caps mb-2">Schedule a Call</p>
-                    <a
-                      href={contactPage.calendarUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-accent link-underline"
-                    >
-                      Book a time →
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <p className="label-caps mb-6">Send a Message</p>
-              <ContactForm responseTime={siteConfig.responseTime} />
-            </div>
+      <section className="grid lg:grid-cols-2">
+        <div className="gutter flex flex-col justify-between gap-16 bg-accent pb-16 pt-36 text-ink md:pt-44">
+          <div>
+            <h1 className="display-lg">{contactPage.headline}</h1>
+            {contactPage.subheadline && <p className="mt-7 max-w-md text-lg leading-relaxed">{contactPage.subheadline}</p>}
+          </div>
+          <dl className="border-t border-ink">
+            {siteConfig.email ? (
+              <Detail label="Email"><a href={`mailto:${siteConfig.email}`} className="break-words underline underline-offset-8 hover:no-underline">{siteConfig.email}</a></Detail>
+            ) : null}
+            <Detail label="Instagram">
+              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-8 hover:no-underline">@{siteConfig.instagram}</a>
+            </Detail>
+            <Detail label="Service area">{siteConfig.serviceArea}</Detail>
+            <Detail label="Response time">{siteConfig.responseTime}</Detail>
+            {contactPage.calendarUrl && (
+              <Detail label="Schedule a call">
+                <a href={contactPage.calendarUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-8 hover:no-underline">Book a time</a>
+              </Detail>
+            )}
+          </dl>
+        </div>
+        <div className="gutter py-16 md:py-24 lg:pt-44">
+          <div className="max-w-2xl">
+            <h2 className="mb-8 font-display text-4xl md:text-5xl">Send a message</h2>
+            <ContactForm responseTime={siteConfig.responseTime} />
+            <p className="mt-12 border-t border-stone pt-6 leading-relaxed text-fog">
+              {contactPage.formNote}{" "}
+              <Link href={contactPage.bookingLink} className="text-cream underline decoration-accent underline-offset-4 hover:text-accent">Start a project</Link>
+            </p>
+            {testimonial && <div className="mt-10"><TrustSnippet testimonial={testimonial} /></div>}
           </div>
         </div>
       </section>

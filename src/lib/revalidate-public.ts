@@ -12,16 +12,26 @@ export function revalidatePortfolioPages(slug?: string) {
 
 export function revalidateSessionPages(slug?: string) {
   revalidatePath("/");
-  revalidatePath("/sessions");
+  revalidatePath("/originals");
+  revalidatePath("/originals/sessions");
+  revalidatePath("/casting");
   revalidatePath("/alumni");
-  if (slug) revalidatePath(`/sessions/${slug}`);
+  if (slug) revalidatePath(`/originals/${slug}`);
 }
 
 /** Revalidate cast profile and alumni surfaces after cast mutations. */
 export function revalidateCastPages(castSlug?: string) {
   revalidatePath("/alumni");
-  revalidatePath("/sessions");
-  if (castSlug) revalidatePath(`/sessions/cast/${castSlug}`);
+  revalidatePath("/originals/sessions");
+  if (castSlug) revalidatePath(`/talent/${castSlug}`);
+}
+
+export function revalidateOriginalsPages() {
+  revalidatePath("/");
+  revalidatePath("/originals");
+  revalidatePath("/originals/[slug]", "page");
+  revalidatePath("/casting");
+  revalidatePath("/casting/[slug]", "page");
 }
 
 export function revalidateServicesPages() {
@@ -54,6 +64,7 @@ export function revalidateBookPage() {
 const CONTENT_KEY_REVALIDATORS: Record<string, () => void> = {
   hero: revalidateHomepage,
   homepage: revalidateHomepage,
+  originals: revalidateOriginalsPages,
   brandStory: revalidateHomepage,
   siteConfig: revalidateSiteLayout,
   navigation: revalidateSiteLayout,

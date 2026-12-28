@@ -39,7 +39,7 @@ export function FeaturedSessionsHome({ volume }: { volume: SessionVolumeDTO }) {
               <p className="mt-4 font-display text-xl text-accent">{volume.subtitle}</p>
             )}
             <div className="mt-8 flex flex-wrap gap-4">
-              <Button variant="primary" href={`/sessions/${volume.slug}`}>
+              <Button variant="primary" href={`/originals/${volume.slug}`}>
                 View Volume
               </Button>
               {canApply && (
@@ -49,7 +49,7 @@ export function FeaturedSessionsHome({ volume }: { volume: SessionVolumeDTO }) {
               )}
             </div>
             <Link
-              href="/sessions"
+              href="/originals/sessions"
               className="label-caps link-underline mt-8 inline-block text-fog hover:text-cream"
             >
               Explore all sessions →

@@ -1,3 +1,4 @@
+import { CREATIVE_LABELS, isCreativeType } from "@/lib/creative-applications";
 import { prisma } from "@/lib/db";
 import { getAdminCRMContacts } from "@/lib/admin-os-server";
 import { generateAIContent } from "../service";
@@ -46,7 +47,9 @@ export async function getCRMContactIntelligence(email: string): Promise<CRMConta
           ? "Booking inquiry"
           : s.type === "session"
             ? "Session application"
-            : "Contact form",
+            : isCreativeType(s.type)
+              ? `${CREATIVE_LABELS[s.type].badge} application`
+              : "Contact form",
       detail: parseName(data) || contact.name,
       createdAt: s.createdAt.toISOString(),
       href:

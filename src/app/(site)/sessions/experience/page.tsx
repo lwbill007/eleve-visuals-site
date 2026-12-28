@@ -203,7 +203,7 @@ export default async function VolExperiencePage() {
               </Link>
             ) : null}
             <Link
-              href={`/sessions/${volume.slug}`}
+              href={`/originals/${volume.slug}`}
               className="inline-flex min-h-12 items-center justify-center border border-stone/50 px-8 text-xs tracking-[0.15em] text-fog uppercase hover:text-cream"
             >
               About {volume.title}

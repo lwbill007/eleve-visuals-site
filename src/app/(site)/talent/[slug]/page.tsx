@@ -26,7 +26,7 @@ export async function generateMetadata({
   if (!profile) return { title: "Profile Not Found" };
 
   const role = profile.roles.map((r) => CAST_ROLE_LABELS[r]).join(", ");
-  const canonical = `/sessions/cast/${profile.slug}`;
+  const canonical = `/talent/${profile.slug}`;
   return {
     title: `${profile.name} — ÉLEVÉ Sessions`,
     description: profile.bio?.slice(0, 160) || `${profile.name}, ${role} — part of the ÉLEVÉ Sessions creative network.`,
@@ -72,13 +72,13 @@ export default async function CastProfilePage({
         data={{
           "@context": "https://schema.org",
           "@type": "Person",
-          "@id": `${base}/sessions/cast/${profile.slug}#person`,
+          "@id": `${base}/talent/${profile.slug}#person`,
           name: profile.name,
           description: profile.bio || undefined,
           image: profile.coverPhoto || undefined,
           homeLocation: profile.city || undefined,
           sameAs,
-          url: `${base}/sessions/cast/${profile.slug}`,
+          url: `${base}/talent/${profile.slug}`,
         }}
       />
       <CastProfileView profile={profile} />

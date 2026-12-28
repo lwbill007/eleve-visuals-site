@@ -33,82 +33,56 @@ export default async function AboutPage() {
           { name: "About", path: "/about" },
         ])}
       />
-      <PageHero
-        eyebrow="About"
-        headline={aboutContent.headline}
-        subheadline={aboutContent.intro}
-        compact
-      />
+      <PageHero headline={aboutContent.headline} subheadline={aboutContent.intro} compact />
 
-      <section className="section-padding pt-0">
-        <div className="container-wide">
-          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="relative aspect-[3/4] overflow-hidden bg-charcoal lg:col-span-5">
-              {aboutContent.image ? (
-                <Image
-                  src={aboutContent.image}
-                  alt={aboutContent.imageAlt || aboutContent.headline}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
-              ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-charcoal to-ink" />
-              )}
-            </div>
-            <div className="flex flex-col justify-center lg:col-span-7">
-              <div className="space-y-5">
-                {aboutContent.story.map((p, i) => (
-                  <p key={i} className="body-lg">
-                    {p}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
+      <section className="grid lg:grid-cols-2">
+        <div className="relative aspect-square bg-charcoal lg:sticky lg:top-0 lg:aspect-auto lg:h-[100svh]">
+          {aboutContent.image && (
+            <Image src={aboutContent.image} alt={aboutContent.imageAlt || aboutContent.headline} fill priority className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
+          )}
+        </div>
+        <div className="gutter flex flex-col justify-center gap-8 bg-cream py-16 text-ink md:py-28 lg:px-16">
+          {aboutContent.story.map((p, i) => (
+            <p key={i} className="max-w-2xl font-display text-[clamp(1.7rem,2.5vw,3rem)] leading-[1.22]">{p}</p>
+          ))}
         </div>
       </section>
 
-      <section className="section-padding border-y border-stone/30 bg-ink-soft">
+      <section className="section-padding bg-ink">
         <div className="container-wide">
-          <h2 className="headline-md mb-12">{aboutContent.philosophy.headline}</h2>
-          <div className="grid gap-8 md:grid-cols-3">
+          <h2 className="display-lg">{aboutContent.philosophy.headline}</h2>
+          <dl className="mt-14 border-t border-cream/50">
             {aboutContent.philosophy.pillars.map((pillar) => (
-              <div key={pillar.title} className="border-t border-accent/40 pt-6">
-                <h3 className="mb-3 font-display text-2xl">{pillar.title}</h3>
-                <p className="text-sm leading-relaxed text-fog">{pillar.description}</p>
+              <div key={pillar.title} className="grid gap-3 border-b border-stone py-8 md:grid-cols-12 md:items-baseline">
+                <dt className="font-display text-[clamp(3rem,7.5vw,8.5rem)] leading-[0.9] tracking-[-0.04em] md:col-span-7">{pillar.title}</dt>
+                <dd className="max-w-lg text-lg leading-relaxed text-fog md:col-span-5">{pillar.description}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      <section className="section-padding">
-        <div className="container-wide">
-          <h2 className="headline-md mb-12">{aboutContent.process.headline}</h2>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {aboutContent.process.steps.map((step) => (
-              <div key={step.step}>
-                <p className="mb-4 font-display text-4xl text-stone">{step.step}</p>
-                <h3 className="mb-2 font-display text-xl">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-fog">{step.description}</p>
-              </div>
-            ))}
+      <section className="section-padding bg-cream text-ink">
+        <div className="container-wide grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2 className="display-lg">{aboutContent.process.headline}</h2>
+            <ol className="mt-10 border-t border-ink">
+              {aboutContent.process.steps.map((step) => (
+                <li key={step.step} className="grid gap-2 border-b border-ink/25 py-6 md:grid-cols-[2fr_3fr] md:gap-8">
+                  <h3 className="font-display text-3xl">{step.title}</h3>
+                  <p className="leading-relaxed text-ink/75">{step.description}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
-
-      <section className="section-padding border-t border-stone/30 bg-ink-soft">
-        <div className="container-wide grid gap-12 lg:grid-cols-2">
-          <h2 className="headline-md">{aboutContent.trust.headline}</h2>
-          <ul className="space-y-4">
-            {aboutContent.trust.points.map((point) => (
-              <li key={point} className="flex gap-3 text-sm text-fog">
-                <span className="text-accent">—</span>
-                {point}
-              </li>
-            ))}
-          </ul>
+          <div className="lg:col-span-4 lg:col-start-9">
+            <h2 className="font-display text-3xl md:text-4xl">{aboutContent.trust.headline}</h2>
+            <ul className="mt-6 border-t border-ink">
+              {aboutContent.trust.points.map((point) => (
+                <li key={point} className="border-b border-ink/25 py-4 leading-relaxed">{point}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 

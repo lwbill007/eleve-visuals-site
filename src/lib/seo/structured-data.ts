@@ -3,6 +3,7 @@
  * Never invents reviews or ratings — only emits what's measured/configured.
  */
 
+import type { Production } from "@/lib/productions";
 import type {
   FaqItem,
   PortfolioItemDTO,
@@ -18,11 +19,11 @@ function absoluteUrl(base: string, pathOrUrl: string | null | undefined): string
   return `${root}${pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`}`;
 }
 
-function canonicalUrl(): string {
-  return (
+export function canonicalUrl(path = ""): string {
+  const base =
     process.env.CANONICAL_SITE_URL?.replace(/\/$/, "") ||
-    "https://www.eleve-visuals.com"
-  );
+    "https://www.eleve-visuals.com";
+  return `${base}${path}`;
 }
 
 export function buildOrganizationSchema(site: SiteConfig) {
@@ -154,9 +155,39 @@ export function buildImageObjectSchemas(site: SiteConfig, project: PortfolioItem
   }));
 }
 
+const PRODUCTION_SCHEMA_TYPE: Partial<Record<Production["category"], string>> = {
+  "Short film": "Movie",
+  "Feature film": "Movie",
+  Documentary: "Movie",
+  "Fashion film": "Movie",
+  "Web series": "CreativeWorkSeries",
+};
+
+/** Only fields that were filled in are emitted. */
+export function buildProductionSchema(site: SiteConfig, p: Production) {
+  const url = canonicalUrl();
+  const pageUrl = canonicalUrl(`/originals/${p.slug}`);
+  const directors = p.credits.filter((c) => /^director$/i.test(c.role));
+  const type = PRODUCTION_SCHEMA_TYPE[p.category] ?? "CreativeWork";
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": pageUrl,
+    url: pageUrl,
+    name: p.title,
+    description: p.logline || p.synopsis.slice(0, 300) || undefined,
+    image: absoluteUrl(url, p.poster || p.banner),
+    genre: p.genre || p.category,
+    creativeWorkStatus: p.status,
+    ...(type === "Movie" && directors.length ? { director: directors.map((d) => ({ "@type": "Person", name: d.name })) } : {}),
+    ...(type === "Movie" && p.cast.length ? { actor: p.cast.map((c) => ({ "@type": "Person", name: c.name })) } : {}),
+    creator: { "@type": "Organization", "@id": `${url}/#organization`, name: site.name },
+  };
+}
+
 export function buildSessionVolumeSchema(site: SiteConfig, volume: SessionVolumeDTO) {
   const url = canonicalUrl();
-  const pageUrl = `${url}/sessions/${volume.slug}`;
+  const pageUrl = `${url}/originals/${volume.slug}`;
   const image =
     absoluteUrl(url, volume.posterImage) ||
     absoluteUrl(url, volume.bannerImage) ||

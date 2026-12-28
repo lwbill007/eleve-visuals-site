@@ -9,7 +9,7 @@ export const revalidate = 60;
 export async function generateMetadata(): Promise<Metadata> {
   const { buildPageMetadata } = await import("@/lib/seo/page-metadata");
   return buildPageMetadata({
-    title: "Alumni — ÉLEVÉ Sessions",
+    title: "ÉLEVÉ Alumni",
     description:
       "The growing creative network behind ÉLEVÉ Sessions — photographers, models, stylists, and artists cast across every Volume.",
     path: "/alumni",
@@ -21,7 +21,7 @@ export default async function AlumniPage() {
 
   return (
     <>
-      <section className="relative section-padding pt-32 pb-16">
+      <section className="relative section-padding pt-32! pb-16!">
         <div className="container-wide">
           <p className="label-caps text-accent">The Network</p>
           <h1 className="headline-xl mt-3 max-w-3xl">ÉLEVÉ Alumni</h1>
@@ -32,7 +32,7 @@ export default async function AlumniPage() {
         </div>
       </section>
 
-      <section className="section-padding pt-0">
+      <section className="section-padding pt-0!">
         <div className="container-wide">
           {alumni.length === 0 ? (
             <div className="border border-stone/40 bg-charcoal/20 p-10 text-center">
@@ -42,7 +42,7 @@ export default async function AlumniPage() {
                 As each Volume wraps, its cast joins the alumni network here.
               </p>
               <Link
-                href="/sessions"
+                href="/originals/sessions"
                 className="mt-6 inline-block border border-cream/40 px-6 py-3 text-xs tracking-[0.15em] text-cream uppercase hover:border-accent hover:text-accent"
               >
                 Explore the Volumes
@@ -86,7 +86,7 @@ export default async function AlumniPage() {
                 );
 
                 return person.profileEnabled && person.slug ? (
-                  <Link key={person.slug} href={`/sessions/cast/${person.slug}`} className="block">
+                  <Link key={person.slug} href={`/talent/${person.slug}`} className="block">
                     {card}
                   </Link>
                 ) : (

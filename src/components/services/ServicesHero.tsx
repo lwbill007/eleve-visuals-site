@@ -1,91 +1,42 @@
-"use client";
+import Link from "next/link";
 
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/Button";
+export interface ServiceIndexEntry {
+  slug: string;
+  name: string;
+  price: string | null;
+}
 
+/** Title, then a plain index of the services with their real starting prices. */
 export function ServicesHero({
-  eyebrow,
   headline,
   subheadline,
-  image,
-  imageAlt,
   videoUrl,
+  index,
 }: {
-  eyebrow: string;
   headline: string;
   subheadline: string;
-  image: string | null;
-  imageAlt: string;
   videoUrl: string | null;
+  index: ServiceIndexEntry[];
 }) {
   return (
-    <section className="relative flex min-h-[75vh] items-end overflow-hidden md:min-h-[90vh]">
-      {videoUrl ? (
-        <video
-          src={videoUrl}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      ) : image ? (
-        <Image
-          src={image}
-          alt={imageAlt}
-          fill
-          priority
-          className="object-cover object-center scale-105 animate-[ken-burns_20s_ease-in-out_infinite_alternate]"
-          sizes="100vw"
-        />
-      ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-charcoal via-ink to-ink-soft" />
-      )}
-      <div className="cinematic-overlay absolute inset-0 bg-ink/75" />
-      <div className="grain absolute inset-0" />
-
-      <div className="relative z-10 w-full section-padding pb-16 pt-32 md:pb-24">
-        <div className="container-wide">
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="label-caps mb-4 text-accent"
-          >
-            {eyebrow}
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.05 }}
-            className="headline-xl max-w-4xl text-balance"
-          >
-            {headline}
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.12 }}
-            className="body-lg mt-6 max-w-2xl text-fog"
-          >
-            {subheadline}
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mt-10 flex flex-wrap gap-4"
-          >
-            <Button variant="primary" href="/book" size="lg">
-              Start Your Project
-            </Button>
-            <Button variant="secondary" href="/portfolio" size="lg">
-              View Portfolio
-            </Button>
-          </motion.div>
+    <section className="gutter pb-16 pt-36 md:pb-24 md:pt-44">
+      <div className="container-wide">
+        <h1 className="display-xl">{headline}</h1>
+        <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12">
+          <p className="max-w-xl text-lg leading-relaxed text-fog md:text-xl lg:col-span-5">{subheadline}</p>
+          <ul className="border-t border-stone lg:col-span-6 lg:col-start-7">
+            {index.map((entry) => (
+              <li key={entry.slug} className="border-b border-stone">
+                <Link href={`#${entry.slug}`} className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-3 hover:text-accent">
+                  <span className="font-display text-2xl md:text-3xl">{entry.name}</span>
+                  {entry.price && <span className="text-fog">{entry.price}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+      {videoUrl && <video src={videoUrl} autoPlay muted loop playsInline preload="metadata" className="mt-14 max-h-[90svh] w-full object-cover" />}
     </section>
   );
 }

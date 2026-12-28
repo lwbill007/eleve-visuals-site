@@ -471,7 +471,7 @@ export async function getExecutiveAnalytics(days = 30): Promise<ExecutiveAnalyti
 
   const sessions: SessionIntelRow[] = sessionVolumes
     .map((volume) => {
-      const path = `/sessions/${volume.slug}`;
+      const path = `/originals/${volume.slug}`;
       const views =
         analytics.topPages.find((p) => p.path === path)?.views ??
         (conversion.mostViewedSession?.path === path ? conversion.mostViewedSession.views : 0);

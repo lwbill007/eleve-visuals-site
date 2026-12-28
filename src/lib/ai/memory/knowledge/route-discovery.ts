@@ -103,9 +103,9 @@ export async function expandDynamicRoutes(templates: DiscoveredRoute[]): Promise
       }
       continue;
     }
-    if (route.template === "/sessions/[slug]") {
+    if (route.template === "/originals/[slug]") {
       for (const v of volumes) {
-        expanded.push({ ...route, path: `/sessions/${v.slug}`, kind: "dynamic", discoveredAt: now });
+        expanded.push({ ...route, path: `/originals/${v.slug}`, kind: "dynamic", discoveredAt: now });
       }
       continue;
     }
@@ -115,9 +115,9 @@ export async function expandDynamicRoutes(templates: DiscoveredRoute[]): Promise
       }
       continue;
     }
-    if (route.template === "/sessions/cast/[slug]") {
+    if (route.template === "/talent/[slug]") {
       for (const c of cast) {
-        expanded.push({ ...route, path: `/sessions/cast/${c.slug}`, kind: "dynamic", discoveredAt: now });
+        expanded.push({ ...route, path: `/talent/${c.slug}`, kind: "dynamic", discoveredAt: now });
       }
       continue;
     }

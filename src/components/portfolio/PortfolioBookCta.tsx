@@ -14,9 +14,9 @@ export function PortfolioBookCta({ slug }: { slug: string }) {
           label: "book_this_style",
         })
       }
-      className="inline-flex min-h-12 items-center bg-cream px-8 text-xs tracking-[0.15em] text-ink uppercase"
+      className="inline-flex min-h-14 items-center bg-ink px-9 text-cream hover:bg-cream hover:text-ink"
     >
-      Book Your Experience
+      Start a Project
     </Link>
   );
 }

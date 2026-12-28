@@ -25,6 +25,7 @@ import {
   type ApplicationStatus,
   type InquiryStatus,
 } from "@/lib/types";
+import { CREATIVE_LABELS, CREATIVE_STATUSES, CREATIVE_TYPES, isCreativeType } from "@/lib/creative-applications";
 import { cn } from "@/lib/utils";
 import { formatInquiryId } from "@/lib/booking";
 import { BookingCommandCenter } from "@/components/admin/booking/BookingCommandCenter";
@@ -56,6 +57,9 @@ const TYPE_BADGE: Record<string, string> = {
   booking: "border-[#b8a88a]/40 bg-[#b8a88a]/15 text-[#d8c8a8]",
   contact: "border-blue-500/30 bg-blue-500/15 text-blue-300",
   session: "border-purple-500/30 bg-purple-500/15 text-purple-300",
+  talent: "border-teal-500/30 bg-teal-500/15 text-teal-300",
+  casting: "border-amber-500/30 bg-amber-500/15 text-amber-300",
+  muse: "border-pink-500/30 bg-pink-500/15 text-pink-300",
 };
 
 function asString(value: unknown): string | undefined {
@@ -116,6 +120,63 @@ function SessionSubmissionDetail({ data }: { data: Record<string, unknown> }) {
   );
 }
 
+const CREATIVE_FIELDS: [key: string, label: string][] = [
+  ["production", "Production"],
+  ["role", "Role"],
+  ["path", "Applying as"],
+  ["primaryRole", "Main role"],
+  ["department", "Department"],
+  ["secondaryRoles", "Other roles"],
+  ["discipline", "Discipline"],
+  ["experienceLevel", "Experience"],
+  ["email", "Email"],
+  ["phone", "Phone"],
+  ["location", "Location"],
+  ["travel", "Travel"],
+  ["availability", "Availability"],
+  ["availabilityNote", "Availability"],
+  ["compensation", "Pay preference"],
+  ["interests", "Interests"],
+  ["instagram", "Instagram"],
+  ["portfolioLink", "Portfolio"],
+  ["reelLink", "Reel"],
+  ["photosLink", "Photos"],
+  ["skills", "Skills"],
+  ["whyRole", "Why this role"],
+  ["objective", "What they want to make"],
+  ["about", "Also"],
+];
+
+function creativeValue(value: unknown): string {
+  return Array.isArray(value) ? asStringArray(value).join(", ") : (asString(value) ?? "");
+}
+
+/** Talent, casting and Muse applications share one read-only layout; empty answers are left out. */
+function CreativeSubmissionDetail({ data }: { data: Record<string, unknown> }) {
+  return (
+    <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+      {CREATIVE_FIELDS.map(([key, label]) => {
+        const value = creativeValue(data[key]);
+        if (!value) return null;
+        return (
+          <div key={key} className={value.length > 80 ? "sm:col-span-2" : undefined}>
+            <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+            <dd className="mt-1 break-words whitespace-pre-wrap text-cream">
+              {/^https?:\/\//i.test(value) ? (
+                <a href={value} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">
+                  {value}
+                </a>
+              ) : (
+                value
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 function SubmissionDetail({ type, data }: { type: string; data: Record<string, unknown> }) {
   if (data._parseError) {
     return (
@@ -127,6 +188,7 @@ function SubmissionDetail({ type, data }: { type: string; data: Record<string, u
   if (type === "booking") return null;
   if (type === "contact") return <ContactSubmissionDetail data={data} />;
   if (type === "session") return <SessionSubmissionDetail data={data} />;
+  if (isCreativeType(type)) return <CreativeSubmissionDetail data={data} />;
   return (
     <pre className="mt-4 overflow-x-auto border border-stone/20 bg-ink p-4 text-xs text-fog">
       {JSON.stringify(data, null, 2)}
@@ -134,7 +196,13 @@ function SubmissionDetail({ type, data }: { type: string; data: Record<string, u
   );
 }
 
-function exportCsv(items: Submission[], type: "booking" | "session" | "contact") {
+/** Public answers can start with =, +, - or @, which spreadsheets run as formulas. */
+function csvSafe(cell: unknown): string {
+  const text = String(cell);
+  return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+}
+
+function exportCsv(items: Submission[], type: string) {
   let header: string[] = [];
   let rows: string[][] = [];
 
@@ -174,6 +242,18 @@ function exportCsv(items: Submission[], type: "booking" | "session" | "contact")
         item.notes,
       ];
     });
+  } else if (isCreativeType(type)) {
+    const own = items.filter((i) => i.type === type);
+    const columns = CREATIVE_FIELDS.filter(([key]) => own.some((i) => creativeValue(i.data[key])));
+    header = ["ID", "Submitted", "Status", "Name", ...columns.map(([, label]) => label), "Notes"];
+    rows = own.map((item) => [
+      item.id,
+      item.createdAt,
+      item.status,
+      asString(item.data.fullName) ?? "",
+      ...columns.map(([key]) => creativeValue(item.data[key]).replace(/\n/g, " ")),
+      item.notes,
+    ]);
   } else {
     header = ["ID", "Submitted", "Status", "Name", "Email", "Subject", "Message", "Notes"];
     rows = items.filter((i) => i.type === "contact").map((item) => {
@@ -192,7 +272,7 @@ function exportCsv(items: Submission[], type: "booking" | "session" | "contact")
   }
 
   const csv = [header, ...rows]
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+    .map((row) => row.map((cell) => `"${csvSafe(cell).replace(/"/g, '""')}"`).join(","))
     .join("\n");
 
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -275,7 +355,7 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
     else toast("Could not update read state.", "error");
   }
 
-  async function updateStatus(id: string, status: InquiryStatus | ApplicationStatus) {
+  async function updateStatus(id: string, status: string) {
     const res = await adminFetch("/api/admin/submissions", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -325,6 +405,7 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
   const typeLabel = (type: string) => {
     if (type === "booking") return "Inquiry";
     if (type === "session") return "Session App";
+    if (isCreativeType(type)) return CREATIVE_LABELS[type].badge;
     return "Contact";
   };
 
@@ -334,8 +415,11 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
     return asString(data.serviceType);
   };
 
-  const pageTitle =
-    typeFilter === "booking"
+  const creativeFilter = isCreativeType(typeFilter) ? typeFilter : null;
+
+  const pageTitle = creativeFilter
+    ? CREATIVE_LABELS[creativeFilter].admin
+    : typeFilter === "booking"
       ? "Booking CRM"
       : typeFilter === "session"
         ? "Session Applications"
@@ -347,7 +431,9 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
   const inboxPage = osPage("inbox")!;
   const isBookingMode = typeFilter === "booking";
 
-  const chromeTitle = isBookingMode
+  const chromeTitle = creativeFilter
+    ? CREATIVE_LABELS[creativeFilter].admin
+    : isBookingMode
     ? "Bookings"
     : typeFilter === "session"
       ? "Session Applications"
@@ -382,7 +468,7 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
       id: "website",
       label: "Website",
       status: "live",
-      summary: "Booking + contact form submissions land here.",
+      summary: "Bookings, messages, and talent, casting and Muse applications land here.",
       href: "/admin/submissions",
     },
     {
@@ -497,7 +583,7 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         {!forcedType &&
-          ["all", "booking", "session", "contact"].map((t) => (
+          ["all", "booking", "contact", ...CREATIVE_TYPES, "session"].map((t) => (
           <a
             key={t}
             href={
@@ -536,6 +622,24 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
             ))}
           </>
         )}
+        {creativeFilter && (
+          <>
+            <span className="mx-1 text-stone/50">|</span>
+            {[{ id: "", label: "all status" }, ...CREATIVE_STATUSES[creativeFilter]].map((s) => (
+              <a
+                key={s.id || "all"}
+                href={`/admin/submissions?type=${creativeFilter}${s.id ? `&status=${s.id}` : ""}`}
+                className={`px-3 py-1.5 text-xs uppercase ${
+                  (statusFilter ?? "") === s.id
+                    ? "border border-accent/50 text-accent"
+                    : "border border-stone/50 text-fog"
+                }`}
+              >
+                {s.label}
+              </a>
+            ))}
+          </>
+        )}
         {(typeFilter === "session" || forcedType === "session") && (
           <>
             <span className="mx-1 text-stone/50">|</span>
@@ -558,13 +662,15 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
             ))}
           </>
         )}
-        {(typeFilter === "booking" || typeFilter === "contact" || typeFilter === "session") && items.length > 0 && (
+        {(typeFilter === "booking" || typeFilter === "contact" || typeFilter === "session" || creativeFilter) && items.length > 0 && (
           <button
             type="button"
             onClick={() => {
               exportCsv(
                 items,
-                typeFilter === "session"
+                creativeFilter
+                  ? creativeFilter
+                  : typeFilter === "session"
                   ? "session"
                   : typeFilter === "contact"
                     ? "contact"
@@ -673,6 +779,20 @@ export default function AdminSubmissionsClient({ forcedType }: { forcedType?: "b
                     {INQUIRY_STATUSES.map((status) => (
                       <option key={status} value={status}>
                         {INQUIRY_STATUS_LABELS[status]}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {isCreativeType(item.type) && (
+                  <select
+                    value={item.status}
+                    onChange={(e) => updateStatus(item.id, e.target.value)}
+                    className="mt-2 border border-stone/50 bg-charcoal px-2 py-1 text-xs text-cream"
+                    aria-label={`${CREATIVE_LABELS[item.type].badge} application status`}
+                  >
+                    {CREATIVE_STATUSES[item.type].map((status) => (
+                      <option key={status.id} value={status.id}>
+                        {status.label}
                       </option>
                     ))}
                   </select>

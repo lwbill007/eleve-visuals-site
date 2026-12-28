@@ -60,7 +60,7 @@ export function VolumeCredits({
                   <li key={person.id} className="font-display text-2xl leading-snug text-cream sm:text-[1.65rem]">
                     {person.enableProfile && person.slug ? (
                       <Link
-                        href={`/sessions/cast/${person.slug}`}
+                        href={`/talent/${person.slug}`}
                         className="break-words transition-colors hover:text-accent"
                       >
                         {castDisplayName(person)}

@@ -9,10 +9,14 @@ import {
 } from "@/lib/session-application-server";
 import { getCastForVolume, getCastAppearances } from "@/lib/cast-server";
 import { SessionDetailView } from "@/components/sessions/SessionDetailView";
+import { ProductionDetail } from "@/components/originals/ProductionDetail";
+import { getLibrary, getPublishedProduction } from "@/lib/productions-server";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import {
   buildBreadcrumbSchema,
+  buildProductionSchema,
+  canonicalUrl,
   buildSessionVolumeSchema,
 } from "@/lib/seo/structured-data";
 import type { SessionVolumeDTO } from "@/lib/types";
@@ -26,8 +30,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const production = await getPublishedProduction(slug);
+  if (production) {
+    return buildPageMetadata({
+      title: `${production.title}, ÉLEVÉ Originals`,
+      description: production.logline || production.synopsis.slice(0, 160) || `${production.title}, a production by ÉLEVÉ Originals.`,
+      path: `/originals/${production.slug}`,
+      image: production.banner || production.poster,
+    });
+  }
   const volume = await getSessionVolumeBySlug(slug);
-  if (!volume) return { title: "Session Not Found" };
+  if (!volume) return { title: "Production Not Found" };
 
   const title =
     volume.seoTitle || `${volume.title} — ÉLEVÉ Sessions Vol. ${volume.volumeNumber}`;
@@ -38,18 +51,41 @@ export async function generateMetadata({
   return buildPageMetadata({
     title,
     description,
-    path: `/sessions/${volume.slug}`,
+    path: `/originals/${volume.slug}`,
     image,
     absoluteTitle: Boolean(volume.seoTitle),
   });
 }
 
-export default async function SessionVolumePage({
+/** An Originals production, or a volume of the ÉLEVÉ Sessions series. */
+export default async function OriginalsProductionPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const production = await getPublishedProduction(slug);
+  if (production) {
+    const [library, siteConfig] = await Promise.all([getLibrary(), getSiteConfig()]);
+    const path = `/originals/${production.slug}`;
+    const chosen = library.filter((i) => production.related.includes(i.slug));
+    const related = (chosen.length ? chosen : library.filter((i) => i.category === production.category)).filter((i) => i.slug !== slug).slice(0, 3);
+    return (
+      <>
+        <JsonLd
+          data={[
+            buildBreadcrumbSchema(siteConfig, [
+              { name: "Home", path: "/" },
+              { name: "Originals", path: "/originals" },
+              { name: production.title, path },
+            ]),
+            buildProductionSchema(siteConfig, production),
+          ]}
+        />
+        <ProductionDetail production={production} related={related} url={canonicalUrl(path)} />
+      </>
+    );
+  }
   const [volume, applicationContent, site] = await Promise.all([
     getSessionVolumeBySlug(slug),
     getSessionsApplicationContent(),
@@ -92,8 +128,9 @@ export default async function SessionVolumePage({
   const schemas = [
     buildBreadcrumbSchema(site, [
       { name: "Home", path: "/" },
-      { name: "Sessions", path: "/sessions" },
-      { name: volume.title, path: `/sessions/${volume.slug}` },
+      { name: "Originals", path: "/originals" },
+      { name: "ÉLEVÉ Sessions", path: "/originals/sessions" },
+      { name: volume.title, path: `/originals/${volume.slug}` },
     ]),
     buildSessionVolumeSchema(site, volume),
   ];

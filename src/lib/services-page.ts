@@ -44,24 +44,6 @@ export function mergeServiceSection(
   };
 }
 
-export function resolveServicesHeroImage(
-  pageContent: ServicesPageContent,
-  services: ServiceDTO[],
-  fallbackImage: string | null
-): { image: string | null; imageAlt: string } {
-  if (pageContent.hero.image) {
-    return { image: pageContent.hero.image, imageAlt: pageContent.hero.imageAlt };
-  }
-  const serviceImage = services.find((s) => s.image)?.image;
-  if (serviceImage) {
-    return {
-      image: serviceImage,
-      imageAlt: services.find((s) => s.image)?.imageAlt || pageContent.hero.imageAlt,
-    };
-  }
-  return { image: fallbackImage, imageAlt: pageContent.hero.imageAlt };
-}
-
 export function getPortfolioPreviewImage(item: PortfolioItemDTO): string | null {
   return resolvePortfolioCoverImage(item.image, item.gallery);
 }

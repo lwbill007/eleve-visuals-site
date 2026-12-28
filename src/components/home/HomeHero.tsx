@@ -81,7 +81,7 @@ export function HomeHero({
           >
             <div className="mb-5 flex items-center gap-4">
               <span className="h-px w-10 bg-accent/70" aria-hidden />
-              <p className="label-caps text-cream/75">Photography · Film · Creative Direction</p>
+              <p className="label-caps text-cream/75">ÉLEVÉ Visuals</p>
             </div>
             <h1 className="font-display text-[clamp(3.15rem,6.4vw,6.85rem)] leading-[0.9] tracking-[-0.045em] text-balance text-cream">
               {hero.headline}

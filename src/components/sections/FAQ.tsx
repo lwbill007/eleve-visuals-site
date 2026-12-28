@@ -1,68 +1,44 @@
 "use client";
 
 import { useState } from "react";
-import { SectionHeader } from "@/components/ui/Section";
 import type { FaqItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-interface FAQProps {
-  items: FaqItem[];
-}
-
-export function FAQ({ items }: FAQProps) {
+export function FAQ({ items, headline = "Questions, answered." }: { items: FaqItem[]; headline?: string }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   if (items.length === 0) return null;
 
   return (
-    <section className="section-padding">
+    <section className="section-padding bg-cream text-ink">
       <div className="container-wide">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <SectionHeader eyebrow="FAQ" headline="Questions, answered." />
-          </div>
-          <div className="lg:col-span-8">
-            <div className="divide-y divide-stone/30 border-y border-stone/30">
-              {items.map((item, i) => {
-                const panelId = `faq-panel-${i}`;
-                const buttonId = `faq-button-${i}`;
-                return (
-                <div key={i}>
+        <h2 className="display-lg">{headline}</h2>
+        <div className="mt-12 border-t border-ink md:mt-16">
+          {items.map((item, i) => {
+            const open = openIndex === i;
+            return (
+              <div key={item.question} className="border-b border-ink/30">
+                <h3>
                   <button
-                    id={buttonId}
+                    id={`faq-button-${i}`}
                     type="button"
-                    className="flex w-full items-start justify-between gap-4 py-6 text-left"
-                    onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                    aria-expanded={openIndex === i}
-                    aria-controls={panelId}
+                    className="flex w-full items-center justify-between gap-6 py-6 text-left font-display text-2xl leading-tight hover:text-accent-dim md:py-7 md:text-4xl"
+                    onClick={() => setOpenIndex(open ? null : i)}
+                    aria-expanded={open}
+                    aria-controls={`faq-panel-${i}`}
                   >
-                    <span className="text-sm text-cream md:text-base">{item.question}</span>
-                    <span
-                      className={cn(
-                        "mt-1 shrink-0 text-accent transition-transform duration-300",
-                        openIndex === i && "rotate-45"
-                      )}
-                    >
-                      +
-                    </span>
+                    {item.question}
+                    <svg viewBox="0 0 16 16" className={cn("h-5 w-5 shrink-0 transition-transform duration-300", open && "rotate-45")} aria-hidden>
+                      <path d="M8 1v14M1 8h14" stroke="currentColor" strokeWidth="1.4" />
+                    </svg>
                   </button>
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    className={cn(
-                      "overflow-hidden transition-all duration-500",
-                      openIndex === i ? "max-h-[800px] overflow-y-auto pb-6" : "max-h-0"
-                    )}
-                    style={{ transitionTimingFunction: "var(--ease-out-expo)" }}
-                  >
-                    <p className="text-sm leading-relaxed text-fog">{item.answer}</p>
-                  </div>
+                </h3>
+                <div id={`faq-panel-${i}`} role="region" aria-labelledby={`faq-button-${i}`} hidden={!open}>
+                  <p className="max-w-3xl pb-8 text-lg leading-relaxed text-ink/75">{item.answer}</p>
                 </div>
-              );
-              })}
-            </div>
-          </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

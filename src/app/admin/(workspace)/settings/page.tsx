@@ -1,5 +1,6 @@
 "use client";
 
+import { linesToNav, navToLines } from "@/lib/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -450,35 +451,23 @@ export default function AdminSettingsPage() {
               <div>
                 <h3 className="mb-4 text-sm text-cream">Navigation & Footer</h3>
                 <StringListEditor
-                  label="Main navigation links (label|href per line)"
-                  items={navigation.navLinks.map((l) => `${l.label}|${l.href}`)}
+                  label="Main navigation links (label|href per line; start a line with - to put it under the one above)"
+                  items={navToLines(navigation.navLinks)}
                   onChange={(lines) =>
                     setNavigation({
                       ...navigation,
-                      navLinks: lines
-                        .filter(Boolean)
-                        .map((line) => {
-                          const [label, href] = line.split("|");
-                          return { label: label?.trim() || "", href: href?.trim() || "/" };
-                        })
-                        .filter((l) => l.label),
+                      navLinks: linesToNav(lines),
                     })
                   }
                 />
                 <div className="mt-6">
                   <StringListEditor
-                    label="Footer links (label|href per line)"
-                    items={navigation.footerLinks.map((l) => `${l.label}|${l.href}`)}
+                    label="Footer links (label|href per line; start a line with - to put it under the one above)"
+                    items={navToLines(navigation.footerLinks)}
                     onChange={(lines) =>
                       setNavigation({
                         ...navigation,
-                        footerLinks: lines
-                          .filter(Boolean)
-                          .map((line) => {
-                            const [label, href] = line.split("|");
-                            return { label: label?.trim() || "", href: href?.trim() || "/" };
-                          })
-                          .filter((l) => l.label),
+                        footerLinks: linesToNav(lines),
                       })
                     }
                   />

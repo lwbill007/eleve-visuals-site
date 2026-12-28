@@ -39,7 +39,7 @@ export function VolumeAwards({ awards }: { awards: VolumeAwardEntry[] }) {
                 <div className="mt-5 border-t border-stone/20 pt-4">
                   <p className="text-[0.65rem] tracking-[0.15em] text-muted uppercase">Awarded to</p>
                   {award.winnerEnabled && award.winnerSlug ? (
-                    <Link href={`/sessions/cast/${award.winnerSlug}`} className="text-sm text-cream hover:text-accent">
+                    <Link href={`/talent/${award.winnerSlug}`} className="text-sm text-cream hover:text-accent">
                       {award.winnerName} →
                     </Link>
                   ) : (

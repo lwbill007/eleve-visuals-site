@@ -145,7 +145,7 @@
   }
 
   .container-wide {
-    @apply mx-auto w-full max-w-7xl;
+    @apply mx-auto w-full max-w-[100rem];
   }
 
   .container-narrow {
@@ -177,6 +177,25 @@
   .headline-sm {
     @apply font-display leading-[1.12];
     font-size: clamp(1.35rem, 1vw + 0.85rem, 1.875rem);
+  }
+
+  /* Oversized page titles and section titles shared by the whole site. */
+  .display-xl {
+    @apply font-display text-balance;
+    font-size: clamp(3.2rem, 9.4vw, 11.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+  }
+
+  .display-lg {
+    @apply font-display text-balance;
+    font-size: clamp(2.6rem, 5.6vw, 6.75rem);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+  }
+
+  .gutter {
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
   }
 
   .body-lg {
@@ -380,5 +399,32 @@ input[type="file"] {
   }
   .season-card-media img {
     transition: none;
+  }
+}
+
+/* Homepage film strip: one full copy of the frames passes, then it starts again unseen. */
+@keyframes film-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.film-drift {
+  animation: film-drift 90s linear infinite;
+}
+
+.film-strip:hover .film-drift,
+.film-strip:focus-within .film-drift,
+.film-strip[data-paused="true"] .film-drift {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-strip {
+    overflow-x: auto;
+  }
+
+  .film-drift {
+    animation: none;
   }
 }

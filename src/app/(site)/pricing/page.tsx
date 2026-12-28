@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
 import {
   APPROVED_PRICING_PACKAGES,
   MEDIA_DELIVERY_DEFINITIONS,
@@ -21,112 +20,77 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const FAMILIES: PricingFamily[] = ["portrait", "motion", "partnership"];
 
-function rate(price: number, billing: "project" | "monthly") {
-  return formatPackagePrice(price) + (billing === "monthly" ? "/month" : "");
+const HEADLINES: Record<PricingFamily, string> = {
+  portrait: "Focused portraits to editorial production",
+  motion: "Defined edits, no vague video bundles",
+  partnership: "Recurring production with protected capacity",
+};
+
+/** Each family has its own colour, so the three never blur together while scrolling. */
+const LOOKS: Record<PricingFamily, { section: string; line: string; faint: string; button: string }> = {
+  portrait: { section: "bg-cream text-ink", line: "border-ink/40", faint: "border-ink/20", button: "bg-ink text-cream hover:bg-accent hover:text-ink" },
+  motion: { section: "bg-ink text-cream", line: "border-cream/40", faint: "border-stone", button: "bg-cream text-ink hover:bg-accent" },
+  partnership: { section: "bg-accent text-ink", line: "border-ink/50", faint: "border-ink/25", button: "bg-ink text-cream hover:bg-cream hover:text-ink" },
+};
+
+function startingRate(family: PricingFamily) {
+  const cheapest = APPROVED_PRICING_PACKAGES.filter((pkg) => pkg.family === family).reduce((a, b) => (b.price < a.price ? b : a));
+  return formatPackagePrice(cheapest.price) + (cheapest.billing === "monthly" ? "/month" : "");
 }
 
 export default function PricingPage() {
   return (
     <>
-      <section className="section-padding border-b border-stone/30 pt-36 md:pt-44">
+      <section className="gutter pb-16 pt-36 md:pb-24 md:pt-44">
         <div className="container-wide">
-          <p className="label-caps text-accent">Pricing</p>
-          <h1 className="headline-xl mt-5 max-w-5xl text-balance">
-            Cinematic work, scaled to the story.
-          </h1>
-          <p className="body-lg mt-7 max-w-3xl text-fog">
-            Start with a focused experience, add creative direction when it matters, or build a
-            complete production. Every level shows its real scope before you inquire.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            {FAMILIES.map((family) => (
-              <Link
-                key={family}
-                href={`#${family}`}
-                className="border border-stone/50 px-4 py-2 text-xs tracking-[0.14em] text-cream uppercase transition-colors hover:border-accent hover:text-accent"
-              >
-                {PRICING_FAMILY_LABELS[family]}
-              </Link>
-            ))}
+          <h1 className="display-xl">Cinematic work, scaled to the story.</h1>
+          <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12">
+            <p className="max-w-xl text-lg leading-relaxed text-fog md:text-xl lg:col-span-5">
+              Start with a focused experience, add creative direction when it matters, or build a
+              complete production. Every level shows its real scope before you inquire.
+            </p>
+            <ul className="border-t border-stone lg:col-span-6 lg:col-start-7">
+              {FAMILIES.map((family) => (
+                <li key={family} className="border-b border-stone">
+                  <Link href={`#${family}`} className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-3 hover:text-accent">
+                    <span className="font-display text-2xl md:text-3xl">{PRICING_FAMILY_LABELS[family]}</span>
+                    <span className="text-fog">From {startingRate(family)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
       {FAMILIES.map((family) => {
-        const packages = APPROVED_PRICING_PACKAGES.filter((pkg) => pkg.family === family);
+        const look = LOOKS[family];
         return (
-          <section
-            key={family}
-            id={family}
-            className="section-padding scroll-mt-24 border-b border-stone/30"
-          >
+          <section key={family} id={family} className={`section-padding scroll-mt-16 ${look.section}`}>
             <div className="container-wide">
-              <div className="mb-10 max-w-3xl">
-                <p className="label-caps text-accent">{PRICING_FAMILY_LABELS[family]}</p>
-                <h2 className="headline-lg mt-4">
-                  {family === "portrait"
-                    ? "Focused portraits to editorial production"
-                    : family === "motion"
-                      ? "Defined edits, no vague video bundles"
-                      : "Recurring production with protected capacity"}
-                </h2>
-              </div>
-
-              <div className="grid gap-5 lg:grid-cols-3">
-                {packages.map((pkg) => (
-                  <article
-                    key={pkg.id}
-                    className={
-                      "flex h-full flex-col border bg-charcoal/20 p-6 md:p-7 " +
-                      (pkg.level === "signature"
-                        ? "border-accent/70"
-                        : "border-stone/35")
-                    }
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-[0.62rem] tracking-[0.18em] text-muted uppercase">
-                          {pkg.level}
-                        </p>
-                        <h3 className="mt-3 font-display text-3xl text-cream">{pkg.name}</h3>
-                      </div>
-                      {pkg.level === "signature" && (
-                        <span className="border border-accent/40 px-2 py-1 text-[0.58rem] tracking-[0.13em] text-accent uppercase">
-                          More direction
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="mt-5 font-display text-3xl text-accent">
-                      From {rate(pkg.price, pkg.billing)}
+              <p className="text-lg">{PRICING_FAMILY_LABELS[family]}</p>
+              <h2 className="display-lg mt-3 max-w-6xl">{HEADLINES[family]}</h2>
+              <div className="mt-14 grid gap-y-16 lg:mt-20 lg:grid-cols-3">
+                {APPROVED_PRICING_PACKAGES.filter((pkg) => pkg.family === family).map((pkg) => (
+                  <article key={pkg.id} className={`flex h-full flex-col border-t pt-6 lg:border-l lg:border-t-0 lg:px-8 lg:pt-0 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0 ${look.line}`}>
+                    <h3 className="font-display text-3xl md:text-4xl">{pkg.name}</h3>
+                    <p className="mt-6">
+                      <span className="block">From</span>
+                      <span className="block font-display text-[clamp(4rem,7vw,8rem)] leading-[0.9] tracking-[-0.04em]">{formatPackagePrice(pkg.price)}</span>
+                      {pkg.billing === "monthly" && <span className="mt-2 block">per month</span>}
                     </p>
-                    <p className="mt-4 min-h-20 text-sm leading-relaxed text-fog">
-                      {pkg.description}
-                    </p>
-
-                    <div className="mt-6 border-t border-stone/30 pt-6">
-                      <p className="text-[0.62rem] tracking-[0.16em] text-muted uppercase">
-                        Included
-                      </p>
-                      <ul className="mt-4 space-y-2">
-                        {pkg.included.map((item) => (
-                          <li key={item} className="flex gap-3 text-sm leading-relaxed text-cream-dim">
-                            <span className="text-accent">—</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="mt-auto pt-7">
-                      <p className="text-xs text-muted">Delivery: {pkg.estimatedTimeline}</p>
-                      <Button
-                        href={`/book?package=${pkg.id}`}
-                        variant={pkg.level === "signature" ? "primary" : "secondary"}
-                        className="mt-5 w-full justify-center"
-                      >
+                    <p className="mt-6 text-lg leading-relaxed lg:min-h-28">{pkg.description}</p>
+                    <h4 className="sr-only">Included</h4>
+                    <ul className={`mt-6 border-t ${look.line}`}>
+                      {pkg.included.map((item) => (
+                        <li key={item} className={`border-b py-2.5 leading-snug ${look.faint}`}>{item}</li>
+                      ))}
+                    </ul>
+                    <div className="mt-auto pt-8">
+                      <p>Delivery: {pkg.estimatedTimeline}</p>
+                      <Link href={`/book?package=${pkg.id}`} className={`mt-5 flex min-h-14 items-center justify-center px-6 text-center ${look.button}`}>
                         Inquire about {pkg.name}
-                      </Button>
+                      </Link>
                     </div>
                   </article>
                 ))}
@@ -136,48 +100,50 @@ export default function PricingPage() {
         );
       })}
 
-      <section className="section-padding border-b border-stone/30">
-        <div className="container-wide">
-          <p className="label-caps text-accent">Video language</p>
-          <h2 className="headline-lg mt-4 max-w-3xl">Know what each deliverable means.</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+      <section className="section-padding bg-ink">
+        <div className="container-wide grid gap-12 lg:grid-cols-12">
+          <h2 className="display-lg lg:col-span-5">Know what each deliverable means.</h2>
+          <dl className="border-t border-cream/50 lg:col-span-7">
             {[
               ["Lightly Edited Clip", MEDIA_DELIVERY_DEFINITIONS.lightlyEditedClip],
               ["Standard Reel", MEDIA_DELIVERY_DEFINITIONS.standardReel],
               ["Advanced Promotional Film", MEDIA_DELIVERY_DEFINITIONS.advancedPromotionalFilm],
               ["Raw Clip", MEDIA_DELIVERY_DEFINITIONS.rawClip],
             ].map(([title, description]) => (
-              <div key={title} className="border-l border-accent/40 pl-5">
-                <h3 className="font-display text-2xl text-cream">{title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-fog">{description}</p>
+              <div key={title} className="border-b border-stone py-7">
+                <dt className="font-display text-3xl">{title}</dt>
+                <dd className="mt-3 max-w-2xl leading-relaxed text-fog">{description}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      <section className="section-padding">
-        <div className="container-wide grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
-          <div>
-            <p className="label-caps text-accent">Custom production</p>
-            <h2 className="headline-lg mt-4 max-w-3xl">When the project exceeds a package.</h2>
-            <p className="body-lg mt-6 max-w-3xl text-fog">
+      <section className="section-padding bg-cream text-ink">
+        <div className="container-wide grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2 className="display-lg">When the project exceeds a package.</h2>
+            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink/75">
               Paid advertising, broad commercial usage, raw footage, events, travel, studio,
               additional crew, talent, multi-camera production, advanced graphics, and complex
               campaigns receive a written custom proposal.
             </p>
-          </div>
-          <div className="border border-stone/35 bg-charcoal/20 p-6">
-            <p className="font-display text-2xl text-cream">Before you reserve</p>
-            <ul className="mt-5 space-y-3 text-sm leading-relaxed text-fog">
-              <li>Projects use a defined proposal, contract, and payment schedule.</li>
-              <li>Monthly partnerships have a three-month initial term and no rollover.</li>
-              <li>Travel and third-party production costs are quoted separately.</li>
-              <li>ÉLEVÉ Sessions remains a separate casting experience.</li>
-            </ul>
-            <Button href="/book" variant="primary" className="mt-7 w-full justify-center">
+            <Link href="/book" className="mt-10 inline-flex min-h-14 items-center bg-ink px-9 text-cream hover:bg-accent hover:text-ink">
               Start an inquiry
-            </Button>
+            </Link>
+          </div>
+          <div className="lg:col-span-5">
+            <h3 className="font-display text-3xl md:text-4xl">Before you reserve</h3>
+            <ul className="mt-6 border-t border-ink">
+              {[
+                "Projects use a defined proposal, contract, and payment schedule.",
+                "Monthly partnerships have a three-month initial term and no rollover.",
+                "Travel and third-party production costs are quoted separately.",
+                "Casting for ÉLEVÉ Originals is separate, and applying is free.",
+              ].map((line) => (
+                <li key={line} className="border-b border-ink/25 py-4 leading-relaxed">{line}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

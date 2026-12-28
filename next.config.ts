@@ -46,6 +46,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Sessions became a series inside ÉLEVÉ Originals. /sessions/<volume>/apply and /sessions/experience still live here.
+  async redirects() {
+    return [
+      { source: "/sessions", destination: "/originals/sessions", permanent: true },
+      { source: "/sessions/cast/:slug", destination: "/talent/:slug", permanent: true },
+      { source: "/sessions/:slug((?!apply$|experience$|cast$)[^/]+)", destination: "/originals/:slug", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { CREATIVE_LABELS, CREATIVE_TYPES } from "@/lib/creative-applications";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminPanel } from "@/components/admin/os/AdminOSComponents";
 import {
@@ -31,6 +32,13 @@ const HUBS = [
     desc: "ÉLEVÉ Sessions applicant intake",
     tags: ["sessions", "applications"],
   },
+  ...CREATIVE_TYPES.map((type) => ({
+    id: type,
+    label: CREATIVE_LABELS[type].admin,
+    href: `/admin/submissions?type=${type}`,
+    desc: { talent: "People who joined the talent network", casting: "Applications for a specific role", muse: "Applications to the Muse Program" }[type],
+    tags: [type, "applications"],
+  })),
   {
     id: "inbox",
     label: "All submissions",
@@ -45,7 +53,7 @@ const HUBS = [
     desc: "Labels, FAQ, and shared form copy",
     tags: ["copy"],
   },
-] as const;
+];
 
 export default function FormsHubPage() {
   const [q, setQ] = useState("");

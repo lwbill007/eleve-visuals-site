@@ -54,7 +54,7 @@ export function SessionApplicationSuccess({
       </div>
 
       <div className="mt-10 flex flex-wrap justify-center gap-4">
-        <Link href="/sessions" className="bg-cream px-6 py-3 text-xs tracking-[0.15em] text-ink uppercase">
+        <Link href="/originals/sessions" className="bg-cream px-6 py-3 text-xs tracking-[0.15em] text-ink uppercase">
           Back to Sessions
         </Link>
       </div>

@@ -5,6 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { trackEngagement } from "@/lib/analytics-client";
 
+/** Originals, casting, talent and Muse pages ask for something other than a client booking. */
+function isCreativePath(pathname: string) {
+  return /^\/(sessions|originals|casting|talent|muse|alumni)(\/|$)/.test(pathname);
+}
+
 /** Mobile sticky Book CTA — hidden on /book and when near footer / hero. */
 export function StickyMobileBookCta() {
   const pathname = usePathname();
@@ -14,8 +19,7 @@ export function StickyMobileBookCta() {
     if (
       pathname === "/book" ||
       pathname.startsWith("/book") ||
-      pathname === "/sessions" ||
-      pathname.startsWith("/sessions/") ||
+      isCreativePath(pathname) ||
       pathname === "/portfolio" ||
       pathname.startsWith("/portfolio/") ||
       pathname.startsWith("/b/")
@@ -39,8 +43,7 @@ export function StickyMobileBookCta() {
   if (
     pathname === "/book" ||
     pathname.startsWith("/admin") ||
-    pathname === "/sessions" ||
-    pathname.startsWith("/sessions/") ||
+    isCreativePath(pathname) ||
     pathname === "/portfolio" ||
     pathname.startsWith("/portfolio/") ||
     pathname.startsWith("/b/") ||

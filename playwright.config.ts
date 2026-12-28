@@ -25,7 +25,7 @@ export default defineConfig({
     { name: "setup", testMatch: /global-setup\.ts/ },
     {
       name: "public-chromium",
-      testMatch: [/forms\.spec\.ts/, /manual-smoke\.spec\.ts/, /public-reliability\.spec\.ts/],
+      testMatch: [/forms\.spec\.ts/, /manual-smoke\.spec\.ts/, /public-reliability\.spec\.ts/, /foundation\.spec\.ts/],
       use: {
         ...devices["Desktop Chrome"],
         storageState: { cookies: [], origins: [] },

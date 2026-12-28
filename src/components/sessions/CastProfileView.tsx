@@ -40,7 +40,7 @@ export function CastProfileView({ profile }: { profile: CastProfile }) {
   const backHref = profile.isAlumni
     ? "/alumni"
     : primaryVolume
-      ? `/sessions/${primaryVolume.slug}`
+      ? `/originals/${primaryVolume.slug}`
       : "/sessions";
   const backLabel = profile.isAlumni
     ? "Alumni"
@@ -136,7 +136,7 @@ export function CastProfileView({ profile }: { profile: CastProfile }) {
             <h2 className="label-caps mb-8 text-fog">Volumes</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {profile.volumes.map((v) => (
-                <Link key={`${v.slug}-${v.role}`} href={`/sessions/${v.slug}`} className="group block">
+                <Link key={`${v.slug}-${v.role}`} href={`/originals/${v.slug}`} className="group block">
                   <div className="relative aspect-[3/4] overflow-hidden bg-charcoal">
                     {v.poster ? (
                       <Image

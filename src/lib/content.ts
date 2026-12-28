@@ -1,3 +1,6 @@
+import { ZodError } from "zod";
+import { navHas } from "./navigation";
+import { parseStoredProductions, productionListSchema, type Production } from "./productions";
 import { prisma } from "./db";
 import { parseJsonArray } from "./utils";
 import {
@@ -12,6 +15,7 @@ import {
   DEFAULT_HERO,
   DEFAULT_HOMEPAGE,
   DEFAULT_NAVIGATION,
+  SITE_REVISION,
   DEFAULT_NOTIFICATION_SETTINGS,
   DEFAULT_PAGE_COPY,
   DEFAULT_PORTFOLIO_PAGE,
@@ -237,18 +241,10 @@ export async function getSiteConfig(): Promise<SiteConfig> {
 export async function getHeroContent(): Promise<HeroContent> {
   const stored = await getJsonContent(CONTENT_KEYS.hero, DEFAULT_HERO);
   const merged = { ...DEFAULT_HERO, ...stored };
-  const legacyHeadlines = new Set([
-    "Visuals that move with intention.",
-    "Stories worth remembering deserve visuals worth obsessing over.",
-  ]);
-  if (legacyHeadlines.has(merged.headline.trim())) {
-    return {
-      ...merged,
-      headline: DEFAULT_HERO.headline,
-      subheadline: DEFAULT_HERO.subheadline,
-      primaryCta: DEFAULT_HERO.primaryCta,
-      secondaryCta: DEFAULT_HERO.secondaryCta,
-    };
+  // Hero text saved before the current site structure gives way to the default; its media stays.
+  if ((stored.revision ?? 1) < SITE_REVISION) {
+    const { headline, subheadline, description, primaryCta, secondaryCta, revision } = DEFAULT_HERO;
+    return { ...merged, headline, subheadline, description, primaryCta, secondaryCta, revision };
   }
   return merged;
 }
@@ -258,7 +254,11 @@ export async function getHomepageContent(): Promise<HomepageContent> {
   return {
     ...DEFAULT_HOMEPAGE,
     ...stored,
-    sections: stored.sections?.length ? stored.sections : DEFAULT_HOMEPAGE.sections,
+    revision: SITE_REVISION,
+    sections:
+      stored.sections?.length && (stored.revision ?? 1) >= SITE_REVISION
+        ? stored.sections
+        : DEFAULT_HOMEPAGE.sections,
     featuredPortfolioItemId:
       stored.featuredPortfolioItemId ?? DEFAULT_HOMEPAGE.featuredPortfolioItemId,
     trustBar: {
@@ -299,20 +299,19 @@ export async function getHomepageContent(): Promise<HomepageContent> {
 
 export async function getNavigationConfig(): Promise<NavigationConfig> {
   const stored = await getJsonContent(CONTENT_KEYS.navigation, DEFAULT_NAVIGATION);
+  if ((stored.revision ?? 1) < SITE_REVISION) return DEFAULT_NAVIGATION;
   const ensurePricingLink = (links: NavigationConfig["navLinks"]) =>
-    links.some((link) => link.href === "/pricing")
-      ? links
-      : [...links, { label: "Pricing", href: "/pricing" }];
-  const navLinks = stored.navLinks?.length ? stored.navLinks : DEFAULT_NAVIGATION.navLinks;
-  const footerLinks = stored.footerLinks?.length
-    ? stored.footerLinks
-    : DEFAULT_NAVIGATION.footerLinks;
+    navHas(links, "/pricing") ? links : [...links, { label: "Pricing", href: "/pricing" }];
   return {
     ...DEFAULT_NAVIGATION,
     ...stored,
-    navLinks: ensurePricingLink(navLinks),
-    footerLinks: ensurePricingLink(footerLinks),
+    navLinks: ensurePricingLink(stored.navLinks?.length ? stored.navLinks : DEFAULT_NAVIGATION.navLinks),
+    footerLinks: ensurePricingLink(stored.footerLinks?.length ? stored.footerLinks : DEFAULT_NAVIGATION.footerLinks),
   };
+}
+
+export async function getProductions(): Promise<Production[]> {
+  return parseStoredProductions(await getJsonContent<unknown>(CONTENT_KEYS.originals, []));
 }
 
 export async function getBrandStory(): Promise<BrandStory> {
@@ -559,7 +558,7 @@ export async function getFeaturedTestimonials(): Promise<TestimonialDTO[]> {
 // Admin setters
 export const contentSetters = {
   siteConfig: (v: SiteConfig) => setJsonContent(CONTENT_KEYS.siteConfig, v),
-  hero: (v: HeroContent) => setJsonContent(CONTENT_KEYS.hero, v),
+  hero: (v: HeroContent) => setJsonContent(CONTENT_KEYS.hero, { ...v, revision: SITE_REVISION }),
   brandStory: (v: BrandStory) => setJsonContent(CONTENT_KEYS.brandStory, v),
   faq: (v: FaqItem[]) => setJsonContent(CONTENT_KEYS.faq, v),
   contactPage: (v: ContactPageContent) => setJsonContent(CONTENT_KEYS.contactPage, v),
@@ -573,8 +572,26 @@ export const contentSetters = {
   bookingOptions: (v: BookingOptions) => setJsonContent(CONTENT_KEYS.bookingOptions, v),
   bookingTerms: (v: BookingTermsContent) => setJsonContent(CONTENT_KEYS.bookingTerms, v),
   pageCopy: (v: PageCopy) => setJsonContent(CONTENT_KEYS.pageCopy, v),
-  homepage: (v: HomepageContent) => setJsonContent(CONTENT_KEYS.homepage, v),
-  navigation: (v: NavigationConfig) => setJsonContent(CONTENT_KEYS.navigation, v),
+  homepage: (v: HomepageContent) => setJsonContent(CONTENT_KEYS.homepage, { ...v, revision: SITE_REVISION }),
+  navigation: (v: NavigationConfig) => setJsonContent(CONTENT_KEYS.navigation, { ...v, revision: SITE_REVISION }),
+  originals: async (v: unknown) => {
+    const productions = productionListSchema.parse(v);
+    // A volume of the Sessions series already owns its address under /originals.
+    const clash = await prisma.sessionVolume.findFirst({
+      where: { slug: { in: productions.map((p) => p.slug) } },
+      select: { slug: true, title: true },
+    });
+    if (clash) {
+      throw new ZodError([
+        {
+          code: "custom",
+          path: [productions.findIndex((p) => p.slug === clash.slug), "slug"],
+          message: `The address "${clash.slug}" belongs to the Sessions volume ${clash.title}`,
+        },
+      ]);
+    }
+    await setJsonContent(CONTENT_KEYS.originals, productions);
+  },
   portfolioPage: (v: PortfolioPageContent) => setJsonContent(CONTENT_KEYS.portfolioPage, v),
   notificationSettings: (v: NotificationSettings) =>
     setJsonContent(CONTENT_KEYS.notificationSettings, v),

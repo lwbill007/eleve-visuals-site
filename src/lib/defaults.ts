@@ -62,39 +62,97 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   brandColors: DEFAULT_BRAND_COLORS,
 };
 
+/** Bump when the site structure changes. Saved menus, hero text and homepage order from an older revision fall back to these defaults. */
+export const SITE_REVISION = 2;
+
 export const DEFAULT_NAVIGATION: NavigationConfig = {
+  revision: SITE_REVISION,
   navLinks: [
+    { label: "Home", href: "/" },
     { label: "Work", href: "/portfolio" },
-    { label: "Sessions", href: "/sessions" },
-    { label: "Services", href: "/services" },
-    { label: "Pricing", href: "/pricing" },
-    { label: "Experience", href: "/experience" },
-    { label: "About", href: "/about" },
+    {
+      label: "Originals",
+      href: "/originals",
+      children: [
+        { label: "All productions", href: "/originals" },
+        { label: "ÉLEVÉ Sessions", href: "/originals/sessions" },
+      ],
+    },
+    {
+      label: "Talent",
+      href: "/talent",
+      children: [
+        { label: "Talent network", href: "/talent" },
+        { label: "Open casting", href: "/casting" },
+        { label: "Alumni", href: "/alumni" },
+      ],
+    },
+    { label: "Muse", href: "/muse" },
+    {
+      label: "Services",
+      href: "/services",
+      children: [
+        { label: "All services", href: "/services" },
+        { label: "Pricing", href: "/pricing" },
+        { label: "Client experience", href: "/experience" },
+        { label: "Booking terms", href: "/booking-terms" },
+      ],
+    },
+    {
+      label: "About",
+      href: "/about",
+      children: [
+        { label: "About ÉLEVÉ", href: "/about" },
+        { label: "Contact", href: "/contact" },
+      ],
+    },
   ],
   footerLinks: [
-    { label: "Work", href: "/portfolio" },
-    { label: "Sessions", href: "/sessions" },
-    { label: "Services", href: "/services" },
-    { label: "Pricing", href: "/pricing" },
-    { label: "Experience", href: "/experience" },
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
-    { label: "Book Your Experience", href: "/book" },
-    { label: "Booking Terms", href: "/booking-terms" },
+    {
+      label: "ÉLEVÉ Studio",
+      href: "/services",
+      children: [
+        { label: "Client work", href: "/portfolio" },
+        { label: "Services", href: "/services" },
+        { label: "Pricing", href: "/pricing" },
+        { label: "Client experience", href: "/experience" },
+        { label: "Start a Project", href: "/book" },
+      ],
+    },
+    {
+      label: "ÉLEVÉ Originals",
+      href: "/originals",
+      children: [
+        { label: "All productions", href: "/originals" },
+        { label: "ÉLEVÉ Sessions", href: "/originals/sessions" },
+      ],
+    },
+    {
+      label: "ÉLEVÉ Talent",
+      href: "/talent",
+      children: [
+        { label: "Talent network", href: "/talent" },
+        { label: "Open casting", href: "/casting" },
+        { label: "Alumni", href: "/alumni" },
+      ],
+    },
+    { label: "ÉLEVÉ Muse", href: "/muse", children: [{ label: "The Muse Program", href: "/muse" }, { label: "Apply", href: "/muse/apply" }] },
   ],
-  footerText: "Cinematic visual storytelling for brands, artists, and athletes.",
+  footerText: "Photography. Film. Original storytelling.",
 };
 
 export const DEFAULT_HOMEPAGE: HomepageContent = {
+  revision: SITE_REVISION,
   sections: [
-    { id: "featured-work", label: "Featured Work", enabled: true },
-    { id: "brand-story", label: "The ÉLEVÉ Method", enabled: true },
-    { id: "sessions", label: "ÉLEVÉ Sessions", enabled: true },
+    { id: "featured-work", label: "Featured client work", enabled: true },
+    { id: "originals", label: "ÉLEVÉ Originals and recent releases", enabled: true },
+    { id: "services", label: "ÉLEVÉ Studio services", enabled: true },
+    { id: "network", label: "Casting, talent network and Muse", enabled: true },
     { id: "founder", label: "Meet the Founder", enabled: true },
-    { id: "services", label: "Services", enabled: true },
+    { id: "testimonials", label: "Testimonials (hidden until there are some)", enabled: true },
+    { id: "brand-story", label: "The ÉLEVÉ Method", enabled: false },
     { id: "process", label: "Client Experience", enabled: false },
     { id: "stats", label: "Signature Stats", enabled: false },
-    { id: "testimonials", label: "Testimonials", enabled: false },
     { id: "cta", label: "Final CTA", enabled: true },
   ],
   featuredSessionVolumeId: null,
@@ -212,10 +270,11 @@ export const DEFAULT_HOMEPAGE: HomepageContent = {
 };
 
 export const DEFAULT_HERO: HeroContent = {
-  headline: "One visual language. Stills and motion.",
-  subheadline: "For athletes, fashion, artists, and brands ready to look established.",
+  revision: SITE_REVISION,
+  headline: "Visuals that move with intention.",
+  subheadline: "Photography. Film. Original storytelling.",
   description: "",
-  primaryCta: { label: "View the Work", href: "/portfolio" },
+  primaryCta: { label: "Explore Our Work", href: "/portfolio" },
   secondaryCta: { label: "Start a Project", href: "/book" },
   image: null,
   imageAlt: "ÉLEVÉ Visuals cinematic hero",
@@ -1065,6 +1124,7 @@ export const CONTENT_KEYS = {
   pageCopy: "page-copy",
   homepage: "homepage",
   navigation: "navigation",
+  originals: "originals",
   portfolioPage: "portfolio-page",
   notificationSettings: "notification-settings",
 } as const;

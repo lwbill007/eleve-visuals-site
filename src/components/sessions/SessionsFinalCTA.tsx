@@ -28,7 +28,7 @@ export function SessionsFinalCTA({
         <div className="container-wide">
           <div className="max-w-5xl border-t border-cream/20 pt-6">
           <p className="label-caps mb-6 text-accent">
-            {showApply ? "The next casting call" : "Work with ÉLEVÉ"}
+            {showApply ? "The next casting call" : "ÉLEVÉ Originals"}
           </p>
           <h2 className="font-display text-[clamp(3.4rem,7vw,7.5rem)] leading-[0.9] tracking-[-0.045em] text-balance text-cream">
             {showApply ? (
@@ -38,15 +38,15 @@ export function SessionsFinalCTA({
               </>
             ) : (
               <>
-                Applications are closed.
-                <span className="block text-accent">The conversation is open.</span>
+                Sessions is one series.
+                <span className="block text-accent">Originals is all of it.</span>
               </>
             )}
           </h2>
           <p className="body-lg mt-7 max-w-xl">
             {showApply
               ? "The cast is curated. The spots are limited. If you’ve been waiting for a reason to create something that lasts — this is it."
-              : "We’re not casting right now. If you have a project, a collaboration or a question, send us a note."}
+              : "See the films, editorials and documentaries ÉLEVÉ makes alongside it."}
           </p>
           <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row">
             {showApply ? (
@@ -54,13 +54,13 @@ export function SessionsFinalCTA({
                 <Button variant="primary" size="lg" href={`/sessions/${volume!.slug}/apply`}>
                   Apply for Vol. {volume!.volumeNumber}
                 </Button>
-                <Button variant="ghost" size="lg" href={`/sessions/${volume!.slug}`}>
+                <Button variant="ghost" size="lg" href={`/originals/${volume!.slug}`}>
                   Explore the Volume
                 </Button>
               </>
             ) : (
-              <Button variant="primary" size="lg" href="/contact">
-                Get in Touch
+              <Button variant="primary" size="lg" href="/originals">
+                See ÉLEVÉ Originals
               </Button>
             )}
           </div>

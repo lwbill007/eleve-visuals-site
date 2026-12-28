@@ -1,3 +1,4 @@
+import { isCreativeType } from "@/lib/creative-applications";
 import { prisma } from "./db";
 import { getAnalyticsSummary } from "./analytics-server";
 import { getCached, setCache, withInflight } from "./ai/cache";
@@ -565,7 +566,7 @@ export async function adminGlobalSearch(q: string) {
       label: name || email || "Submission",
       sub: `${s.type} · ${s.status}`,
       href: s.type === "session" ? "/admin/applications" : `/admin/submissions?type=${s.type}`,
-      category: s.type === "session" ? "Applications" : s.type === "booking" ? "Bookings" : "Contacts",
+      category: s.type === "session" || isCreativeType(s.type) ? "Applications" : s.type === "booking" ? "Bookings" : "Contacts",
     });
   }
 

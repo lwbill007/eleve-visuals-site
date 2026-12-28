@@ -161,7 +161,7 @@ export async function getConversionDashboard(days = 30): Promise<ConversionDashb
   const sessionViews =
     engagements.filter(
       (e) => metaEvent(e.metadata) === "funnel" && metaLabel(e.metadata) === "session_viewed"
-    ).length || pageviews.filter((p) => p.path === "/sessions" || p.path.startsWith("/sessions/")).length;
+    ).length || pageviews.filter((p) => /^\/(sessions|originals)(\/|$)/.test(p.path)).length;
 
   const bookingStarts =
     engagements.filter(
@@ -247,7 +247,7 @@ export async function getConversionDashboard(days = 30): Promise<ConversionDashb
   const sessionPathCounts = new Map<string, number>();
   const portfolioPathCounts = new Map<string, number>();
   for (const pv of pageviews) {
-    if (pv.path.startsWith("/sessions/") && !pv.path.includes("/apply") && !pv.path.includes("/cast/")) {
+    if (/^\/(sessions|originals)\/./.test(pv.path) && !pv.path.includes("/apply") && !pv.path.includes("/cast/")) {
       sessionPathCounts.set(pv.path, (sessionPathCounts.get(pv.path) ?? 0) + 1);
     }
     if (pv.path.startsWith("/portfolio/")) {

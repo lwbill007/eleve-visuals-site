@@ -15,7 +15,7 @@ export function VolumePosterCard({ volume, showTheme = false }: { volume: Sessio
   return (
     <article className="group relative z-0 h-full hover:z-30 focus-within:z-30">
       <Link
-        href={`/sessions/${volume.slug}`}
+        href={`/originals/${volume.slug}`}
         className="block h-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-2 focus-visible:-translate-y-2"
       >
         <div className="relative aspect-[2/3] overflow-hidden bg-charcoal ring-1 ring-cream/10 transition-[box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:ring-accent/50 group-focus-within:ring-accent/50">
@@ -68,7 +68,7 @@ export function VolumePosterCard({ volume, showTheme = false }: { volume: Sessio
               </Link>
             )}
             <Link
-              href={`/sessions/${volume.slug}`}
+              href={`/originals/${volume.slug}`}
               className="inline-flex min-h-9 items-center border border-stone/50 px-3 py-1.5 text-[0.6rem] tracking-[0.16em] text-fog uppercase transition-colors hover:border-cream/40 hover:text-cream"
             >
               View Volume

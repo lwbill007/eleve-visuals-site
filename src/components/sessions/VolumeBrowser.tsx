@@ -106,7 +106,7 @@ export function VolumeBrowser({ volumes }: { volumes: SessionVolumeDTO[] }) {
 
   return (
     <section id="browse" className="scroll-mt-20 overflow-hidden border-b border-stone/30 py-20 md:py-28">
-      <div className="container-wide">
+      <div className="container-wide px-5 md:px-8 lg:px-12">
         <div className="mb-12 grid gap-7 border-t border-stone/50 pt-5 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <p className="label-caps mb-4 text-accent">Now streaming at ÉLEVÉ</p>

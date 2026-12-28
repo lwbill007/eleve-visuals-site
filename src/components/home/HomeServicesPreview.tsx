@@ -2,93 +2,49 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { HomepageSectionCopy, ServiceDTO } from "@/lib/types";
-import { Button } from "@/components/ui/Button";
+import type { ServiceDTO } from "@/lib/types";
 import { trackEngagement } from "@/lib/analytics-client";
+import { SERVICE_STARTING_PRICE_TEXT } from "@/lib/pricing-config";
 
-function serviceImage(service: ServiceDTO): string | null {
-  return service.bannerImage || service.thumbnailImage || service.image;
-}
-
-export function HomeServicesPreview({
-  services,
-  copy,
-}: {
-  services: ServiceDTO[];
-  copy: HomepageSectionCopy;
-}) {
+/** Each paid service on its own line, with its real starting price. */
+export function HomeServicesPreview({ services }: { services: ServiceDTO[] }) {
   if (services.length === 0) return null;
 
   return (
-    <section className="section-padding border-b border-stone/30 bg-ink-soft">
-      <div className="container-wide">
-        <div className="mb-12 max-w-3xl md:mb-16">
-          {copy.eyebrow && <p className="label-caps mb-4 text-accent">{copy.eyebrow}</p>}
-          <h2 className="headline-lg">{copy.headline}</h2>
-          {copy.subheadline && <p className="body-lg mt-5 text-fog">{copy.subheadline}</p>}
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-3">
-          {services.slice(0, 3).map((service) => {
-            const image = serviceImage(service);
-            return (
-              <article
-                key={service.id}
-                className="group relative overflow-hidden bg-charcoal"
-              >
-                <Link
-                  href={`/services#${service.slug}`}
-                  onClick={() =>
-                    trackEngagement({
-                      event: "cta_click",
-                      path: "/",
-                      label: `home_service_${service.slug}`,
-                    })
-                  }
-                  className="block"
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    {image ? (
-                      <Image
-                        src={image}
-                        alt={service.imageAlt || service.title}
-                        fill
-                        loading="lazy"
-                        className="object-cover transition-transform duration-[1.1s] group-hover:scale-[1.04]"
-                        sizes="(max-width: 1024px) 100vw, 33vw"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-charcoal to-ink" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-                    <h3 className="font-display text-2xl md:text-3xl">{service.title}</h3>
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-fog">
-                      {service.tagline || service.description}
-                    </p>
-                    <span className="label-caps mt-5 inline-block text-accent opacity-80 transition-opacity group-hover:opacity-100">
-                      Explore →
-                    </span>
-                  </div>
-                </Link>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="mt-12 text-center">
-          <Button
-            variant="ghost"
-            href="/services"
-            onClick={() =>
-              trackEngagement({ event: "cta_click", path: "/", label: "home_services_all" })
-            }
-          >
-            View all services
-          </Button>
-        </div>
+    <section className="border-t border-stone bg-ink" aria-labelledby="home-services">
+      <div className="flex flex-wrap items-end justify-between gap-6 px-5 pb-10 pt-20 md:px-8 md:pb-14 md:pt-28 lg:px-12">
+        <h2 id="home-services" className="font-display text-[clamp(2.6rem,5vw,5.5rem)] leading-[0.95] tracking-[-0.03em]">Hire the studio</h2>
+        <Link
+          href="/pricing"
+          onClick={() => trackEngagement({ event: "cta_click", path: "/", label: "home_services_all" })}
+          className="inline-flex min-h-11 items-center underline decoration-accent underline-offset-8 hover:text-accent"
+        >
+          See packages and prices
+        </Link>
       </div>
+      <ul>
+        {services.map((service) => {
+          const image = service.bannerImage || service.thumbnailImage || service.image;
+          return (
+            <li key={service.id} className="border-t border-stone">
+              <Link
+                href={`/services#${service.slug}`}
+                onClick={() => trackEngagement({ event: "cta_click", path: "/", label: `home_service_${service.slug}` })}
+                className="group grid grid-cols-[1fr_6rem] items-center gap-5 px-5 py-5 transition-colors hover:bg-cream hover:text-ink md:grid-cols-[7fr_4fr_10rem] md:gap-8 md:px-8 lg:px-12"
+              >
+                <span className="font-display text-[clamp(2.3rem,6.6vw,8rem)] leading-[0.92] tracking-[-0.04em]">{service.title}</span>
+                <span className="col-start-1 md:col-start-2">
+                  <span className="block text-fog group-hover:text-ink/70">{service.tagline || service.description}</span>
+                  {SERVICE_STARTING_PRICE_TEXT[service.slug] && <span className="mt-1 block">{SERVICE_STARTING_PRICE_TEXT[service.slug]}</span>}
+                </span>
+                <span className="relative col-start-2 row-span-2 row-start-1 block aspect-[4/5] overflow-hidden bg-charcoal md:col-start-3 md:row-span-1">
+                  {image && <Image src={image} alt={service.imageAlt || service.title} fill loading="lazy" className="object-cover object-top" sizes="160px" />}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

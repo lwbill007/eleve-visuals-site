@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
 import {
-  getFeaturedPortfolio,
-  getHeroContent,
   getPortfolioItems,
   getServices,
   getServicesPageContent,
   getSiteConfig,
 } from "@/lib/content";
 import { ServicesHero } from "@/components/services/ServicesHero";
-import { ServiceEditorialSection } from "@/components/services/ServiceEditorialSection";
+import { ServiceEditorialSection, type ServicePhoto } from "@/components/services/ServiceEditorialSection";
 import { ServicesProcess } from "@/components/services/ServicesProcess";
 import { ServicesFeaturedWork } from "@/components/services/ServicesFeaturedWork";
 import { ServicesWhyEleve } from "@/components/services/ServicesWhyEleve";
-import { ServicesFaq } from "@/components/services/ServicesFaq";
-import { ServicesFinalCta } from "@/components/services/ServicesFinalCta";
+import { FAQ } from "@/components/sections/FAQ";
+import { CTABanner } from "@/components/ui/Section";
+import { resolvePortfolioCoverImage } from "@/lib/portfolio-utils";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   mergeServiceSection,
   pickPortfolioPreview,
-  resolveServicesHeroImage,
 } from "@/lib/services-page";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import { buildBreadcrumbSchema, buildFaqSchema } from "@/lib/seo/structured-data";
@@ -38,21 +36,30 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const [pageContent, services, portfolioItems, featuredWork, heroContent, site] =
-    await Promise.all([
-      getServicesPageContent(),
-      getServices(),
-      getPortfolioItems(),
-      getFeaturedPortfolio(),
-      getHeroContent(),
-      getSiteConfig(),
-    ]);
-
-  const hero = resolveServicesHeroImage(pageContent, services, heroContent.image);
-  const showcaseItems =
-    featuredWork.length > 0 ? featuredWork : portfolioItems.slice(0, 4);
+  const [pageContent, services, portfolioItems, site] = await Promise.all([
+    getServicesPageContent(),
+    getServices(),
+    getPortfolioItems(),
+    getSiteConfig(),
+  ]);
 
   const cmsBySlug = Object.fromEntries(services.map((s) => [s.slug, s]));
+  const sections = pageContent.sections.map((section) => mergeServiceSection(section, cmsBySlug[section.slug]));
+
+  // A service without its own picture shows a client project instead, never the same one twice.
+  const used = new Set(sections.map((s) => s.image).filter(Boolean));
+  const photos = sections.map((section): ServicePhoto | null => {
+    if (section.image) return { src: section.image, alt: section.imageAlt };
+    const preferred = pickPortfolioPreview(portfolioItems, section.slug);
+    const pick = [preferred, ...portfolioItems].find((item) => {
+      const cover = item && resolvePortfolioCoverImage(item.image, item.gallery);
+      return cover && !used.has(cover);
+    });
+    if (!pick) return null;
+    const src = resolvePortfolioCoverImage(pick.image, pick.gallery)!;
+    used.add(src);
+    return { src, alt: pick.imageAlt || pick.title, project: { title: pick.title, slug: pick.slug } };
+  });
 
   const schemas = [
     buildBreadcrumbSchema(site, [
@@ -66,72 +73,40 @@ export default async function ServicesPage() {
     <>
       <JsonLd data={schemas} />
       <ServicesHero
-        eyebrow={pageContent.hero.eyebrow}
         headline={pageContent.hero.headline}
         subheadline={pageContent.hero.subheadline}
-        image={hero.image}
-        imageAlt={hero.imageAlt}
         videoUrl={pageContent.hero.videoUrl}
+        index={sections.map(({ slug, eyebrow, startingPrice }) => ({ slug, name: eyebrow, price: startingPrice }))}
       />
 
-      <div>
-        {pageContent.sections.map((section, index) => {
-          const merged = mergeServiceSection(section, cmsBySlug[section.slug]);
-          const featuredProject = pickPortfolioPreview(portfolioItems, section.slug);
-
-          return (
-            <ServiceEditorialSection
-              key={section.slug}
-              slug={merged.slug}
-              eyebrow={merged.eyebrow}
-              headline={merged.headline}
-              description={merged.description}
-              capabilities={merged.capabilities}
-              ctaLabel={merged.ctaLabel}
-              ctaHref={merged.ctaHref}
-              image={merged.image}
-              imageAlt={merged.imageAlt}
-              startingPrice={merged.startingPrice}
-              featuredProject={featuredProject}
-              reversed={index % 2 === 1}
-            />
-          );
-        })}
-      </div>
+      {sections.map((section, index) => (
+        <ServiceEditorialSection key={section.slug} {...section} photo={photos[index]} light={index % 2 === 0} />
+      ))}
 
       <ServicesProcess
-        eyebrow={pageContent.process.eyebrow}
         headline={pageContent.process.headline}
         subheadline={pageContent.process.subheadline}
         steps={pageContent.process.steps.slice(0, 3)}
         moreHref="/experience"
-        moreLabel="See the full experience →"
+        moreLabel="See the full experience"
       />
 
       <ServicesFeaturedWork
-        eyebrow={pageContent.featuredWork.eyebrow}
         headline={pageContent.featuredWork.headline}
         subheadline={pageContent.featuredWork.subheadline}
-        items={showcaseItems}
+        items={portfolioItems}
       />
 
-      <ServicesWhyEleve
-        eyebrow={pageContent.whyEleve.eyebrow}
-        headline={pageContent.whyEleve.headline}
-        items={pageContent.whyEleve.items}
-      />
+      <ServicesWhyEleve headline={pageContent.whyEleve.headline} items={pageContent.whyEleve.items} />
 
-      <ServicesFaq
-        eyebrow={pageContent.faq.eyebrow}
-        headline={pageContent.faq.headline}
-        items={pageContent.faq.items}
-      />
+      <FAQ items={pageContent.faq.items} headline={pageContent.faq.headline} />
 
-      <ServicesFinalCta
+      <CTABanner
         headline={pageContent.finalCta.headline}
         subheadline={pageContent.finalCta.subheadline}
         primaryLabel={pageContent.finalCta.primaryLabel}
         primaryHref={pageContent.finalCta.primaryHref}
+        analyticsLabel="services_cta"
       />
     </>
   );

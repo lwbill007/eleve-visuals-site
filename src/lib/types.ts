@@ -55,12 +55,16 @@ export interface SiteConfig {
 export interface NavLink {
   label: string;
   href: string;
+  /** Shown in a dropdown under this item. */
+  children?: NavLink[];
 }
 
 export interface NavigationConfig {
   navLinks: NavLink[];
   footerLinks: NavLink[];
   footerText: string;
+  /** Site structure this menu was saved for. Older menus are replaced by the current default. */
+  revision?: number;
 }
 
 export interface HomepageSection {
@@ -131,6 +135,7 @@ export interface HomepageExperiment {
 
 export interface HomepageContent {
   sections: HomepageSection[];
+  revision?: number;
   featuredSessionVolumeId: string | null;
   /** Pin a portfolio item to lead Featured Work; null = featured flag order */
   featuredPortfolioItemId: string | null;
@@ -164,6 +169,7 @@ export interface HeroContent {
   image: string | null;
   imageAlt: string;
   videoUrl: string | null;
+  revision?: number;
 }
 
 export interface BrandStory {
@@ -214,7 +220,7 @@ export interface ContactPageContent {
 
 export type NotificationChannel = "email" | "sms" | "push" | "webhook";
 
-export type NotificationFormType = "contact" | "booking" | "session" | "test";
+export type NotificationFormType = "contact" | "booking" | "session" | "talent" | "casting" | "muse" | "test";
 
 export type WebhookType = "generic" | "discord" | "slack";
 
@@ -623,7 +629,9 @@ export const EXPERIENCE_LEVELS = [
 
 export const NAVIGATION = [
   { label: "Portfolio", href: "/portfolio" },
-  { label: "Sessions", href: "/sessions" },
+  { label: "Originals", href: "/originals" },
+  { label: "Talent", href: "/talent" },
+  { label: "Muse", href: "/muse" },
   { label: "Services", href: "/services" },
   { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },

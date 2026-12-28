@@ -29,7 +29,7 @@ export default async function SessionApplyPage({
 
   const gate = await validateSessionApplicationGate(dbVolume);
   if (!isApplicationsOpen(volume) || !gate.ok) {
-    redirect(`/sessions/${slug}`);
+    redirect(`/originals/${slug}`);
   }
 
   const applicationContent = await getSessionsApplicationContent();

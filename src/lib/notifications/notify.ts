@@ -1,3 +1,4 @@
+import { CREATIVE_CONFIRMATIONS, CREATIVE_LABELS, isCreativeType } from "@/lib/creative-applications";
 import { prisma } from "@/lib/db";
 import { getNotificationSettings, getSiteConfig } from "@/lib/content";
 import type { NotificationChannel, NotificationFormType } from "@/lib/types";
@@ -18,6 +19,9 @@ const FORM_BADGE_COLORS: Record<string, string> = {
   contact: "#3b82f6",
   booking: "#b8a88a",
   session: "#8b5cf6",
+  talent: "#0f766e",
+  casting: "#b45309",
+  muse: "#be185d",
   test: "#6b7280",
 };
 
@@ -35,7 +39,7 @@ export function buildAdminSubmissionUrl(
   if (formType === "session") {
     return `${base}/admin/applications?focus=${submissionId}`;
   }
-  const type = formType === "booking" ? "booking" : "contact";
+  const type = formType === "booking" || isCreativeType(formType) ? formType : "contact";
   return `${base}/admin/submissions?type=${type}&focus=${submissionId}`;
 }
 
@@ -43,11 +47,17 @@ const FORM_LABELS: Record<string, string> = {
   contact: "Contact inquiry",
   booking: "Booking",
   session: "ÉLEVÉ Sessions application",
+  talent: "Talent network application",
+  casting: "Casting application",
+  muse: "Muse application",
   test: "Test notification",
 };
 
 const FIELD_LABELS: Record<string, string> = {
   fullName: "Full name",
+  reelLink: "Reel",
+  photosLink: "Photos",
+  path: "Applying as",
   cityState: "City & state",
   serviceTypes: "Services",
   sessionSetting: "Session setting",
@@ -68,6 +78,11 @@ const FIELD_LABELS: Record<string, string> = {
 };
 
 const HIDDEN_FIELDS = new Set([
+  "adultConfirmed",
+  "noGuarantee",
+  "contactConsent",
+  "productionSlug",
+  "roleId",
   "sessionVolumeId",
   "sessionVolumeSlug",
   "agreementCurated",
@@ -276,6 +291,10 @@ function buildSmsText(
       return `New ÉLEVÉ Sessions application received${name ? ` from ${name}` : ""}.${ref}`;
     case "contact":
       return `New Contact inquiry received${name ? ` from ${name}` : ""}.${ref}`;
+    case "talent":
+    case "casting":
+    case "muse":
+      return `New ${CREATIVE_LABELS[formType].notify} received${name ? ` from ${name}` : ""}.${ref}`;
     default:
       return `New form submission received.${ref}`;
   }
@@ -647,6 +666,21 @@ export async function sendVisitorConfirmation(args: {
     if (!args.to) return;
 
     const siteConfig = await getSiteConfig();
+    if (isCreativeType(args.formType)) {
+      const { subject, body } = CREATIVE_CONFIRMATIONS[args.formType];
+      await getEmailProvider().send({
+        to: args.to,
+        subject,
+        html: `
+      <div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1a1a1a;">
+        <p>Hi ${escapeHtml(args.name || "there")},</p>
+        ${body.map((line) => `<p>${escapeHtml(line)}</p>`).join("\n        ")}
+        <p>ÉLEVÉ Visuals</p>
+      </div>`,
+        replyTo: siteConfig.email || undefined,
+      });
+      return;
+    }
     const label = formLabel(args.formType).toLowerCase();
     const html = `
       <div style="font-family:Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1a1a1a;">

@@ -47,7 +47,7 @@ export function HomeSessionsPreview({
             </div>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2">
               <Link
-                href={`/sessions/${volume.slug}`}
+                href={`/originals/${volume.slug}`}
                 className="inline-flex min-h-11 items-center border-b border-ink text-xs font-medium tracking-[0.16em] uppercase"
               >
                 Explore the volume
@@ -64,7 +64,7 @@ export function HomeSessionsPreview({
           </div>
 
           <Link
-            href={`/sessions/${volume.slug}`}
+            href={`/originals/${volume.slug}`}
             onClick={() =>
               trackEngagement({
                 event: "cta_click",

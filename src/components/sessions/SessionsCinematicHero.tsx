@@ -114,7 +114,7 @@ export function SessionsCinematicHero({
                 </button>
               ) : null}
               {volume ? (
-                <Button variant="ghost" size="lg" href={`/sessions/${volume.slug}`}>
+                <Button variant="ghost" size="lg" href={`/originals/${volume.slug}`}>
                   View details
                 </Button>
               ) : null}

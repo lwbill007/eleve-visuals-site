@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 import { requireAdmin, requireMinimumRole } from "@/lib/auth";
 import { contentSetters } from "@/lib/content";
 import { logActivity } from "@/lib/activity-log";
@@ -22,6 +23,7 @@ import {
   getNavigationConfig,
   getPortfolioPageContent,
   getNotificationSettings,
+  getProductions,
 } from "@/lib/content";
 
 const GETTERS = {
@@ -43,6 +45,7 @@ const GETTERS = {
   navigation: getNavigationConfig,
   portfolioPage: getPortfolioPageContent,
   notificationSettings: getNotificationSettings,
+  originals: getProductions,
 } as const;
 
 const ALLOWED_KEYS = Object.keys(GETTERS) as (keyof typeof GETTERS)[];
@@ -112,7 +115,14 @@ export async function PUT(request: Request) {
     }
 
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const issue = error.issues[0];
+      return NextResponse.json(
+        { error: issue?.message ?? "Some fields are not valid", path: issue?.path ?? [] },
+        { status: 400 }
+      );
+    }
     return NextResponse.json({ error: "Failed to save content" }, { status: 500 });
   }
 }

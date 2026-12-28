@@ -7,7 +7,7 @@ import { setExperimentVariant, trackFunnel, type FunnelLabel } from "@/lib/analy
 function funnelForPath(path: string): FunnelLabel | null {
   if (path === "/") return "homepage_loaded";
   if (path === "/portfolio" || path.startsWith("/portfolio/")) return "portfolio_viewed";
-  if (path === "/sessions" || (path.startsWith("/sessions/") && !path.includes("/apply"))) {
+  if (path === "/originals" || path.startsWith("/originals/")) {
     return "session_viewed";
   }
   if (path === "/book") return "booking_started";

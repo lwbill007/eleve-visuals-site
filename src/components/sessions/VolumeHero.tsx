@@ -130,7 +130,7 @@ function HeroOverlay({
             transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
           >
             <Link
-              href="/sessions"
+              href="/originals/sessions"
               className="label-caps mb-5 inline-flex min-h-11 items-center text-fog/90 transition-colors hover:text-cream"
             >
               ← All Volumes

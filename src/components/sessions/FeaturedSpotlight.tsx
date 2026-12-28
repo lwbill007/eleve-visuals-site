@@ -156,7 +156,7 @@ export function FeaturedSpotlight({
                   Apply for This Volume
                 </Button>
               )}
-              <Button variant="secondary" href={`/sessions/${volume.slug}`}>
+              <Button variant="secondary" href={`/originals/${volume.slug}`}>
                 See the Full Brief
               </Button>
             </div>

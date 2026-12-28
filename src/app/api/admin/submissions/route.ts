@@ -10,6 +10,7 @@ import {
   type ApplicationStatus,
   type InquiryStatus,
 } from "@/lib/types";
+import { CREATIVE_TYPES, isCreativeStatus, isCreativeType } from "@/lib/creative-applications";
 import { notifyApplicationStatusChange } from "@/lib/application-notifications";
 import { maybeAutoCloseVolumeAfterAccept } from "@/lib/session-application-server";
 import { parseApplicationSettings } from "@/lib/session-application";
@@ -60,6 +61,13 @@ function submissionMatchesSearch(data: Record<string, unknown>, q: string): bool
     ...(Array.isArray(data.deliverables) ? data.deliverables : []),
     ...(Array.isArray(data.roles) ? data.roles : []),
     data.role,
+    data.production,
+    data.primaryRole,
+    data.department,
+    data.discipline,
+    data.path,
+    data.skills,
+    ...(Array.isArray(data.secondaryRoles) ? data.secondaryRoles : []),
   ]
     .filter((v): v is string => typeof v === "string")
     .join(" ")
@@ -86,7 +94,10 @@ export async function GET(request: Request) {
     where: {
       ...(type ? { type } : {}),
       ...volumeFilterWhere(volumeId),
-      ...(status && (isInquiryStatus(status) || isApplicationStatus(status))
+      ...(status &&
+      (isInquiryStatus(status) ||
+        isApplicationStatus(status) ||
+        CREATIVE_TYPES.some((t) => isCreativeStatus(t, status)))
         ? { status }
         : {}),
     },
@@ -190,6 +201,8 @@ export async function PATCH(request: Request) {
         data.status = status;
       } else if (existing.type === "booking" && isInquiryStatus(status)) {
         data.status = coerceInquiryStatus(status);
+      } else if (isCreativeType(existing.type) && isCreativeStatus(existing.type, status)) {
+        data.status = status;
       } else if (existing.type === "contact" && isInquiryStatus(status)) {
         data.status = coerceInquiryStatus(status);
       } else {

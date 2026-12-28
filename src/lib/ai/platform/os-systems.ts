@@ -136,6 +136,14 @@ export const OS_PAGES: OsPageSpec[] = [
     purpose: "Planning through performance for every session.",
   },
   {
+    id: "originals",
+    system: "create",
+    label: "Originals",
+    href: "/admin/originals",
+    question: "What is ÉLEVÉ making?",
+    purpose: "Productions, credits, media and casting roles.",
+  },
+  {
     id: "volumes",
     system: "create",
     label: "Volumes",

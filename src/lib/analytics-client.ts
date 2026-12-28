@@ -70,7 +70,7 @@ export function trackPageView(path: string) {
   }).catch(() => {});
 }
 
-export function trackConversion(type: "booking" | "contact" | "session") {
+export function trackConversion(type: "booking" | "contact" | "session" | "talent" | "casting" | "muse") {
   if (typeof window !== "undefined" && window.plausible) {
     window.plausible("Conversion", { props: { type } });
   }

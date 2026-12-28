@@ -156,7 +156,7 @@ export function SessionsApplicationForm({
         message={applicationContent.successMessage}
         nextSteps={applicationContent.nextSteps}
         actionLabel="Back to ÉLEVÉ Sessions"
-        actionHref="/sessions"
+        actionHref="/originals/sessions"
       />
     );
   }

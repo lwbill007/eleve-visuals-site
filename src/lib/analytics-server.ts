@@ -1,7 +1,7 @@
 import { prisma } from "./db";
 import type { Prisma } from "@prisma/client";
 
-export type ConversionType = "booking" | "contact" | "session";
+export type ConversionType = "booking" | "contact" | "session" | "talent" | "casting" | "muse";
 export type EngagementEvent =
   | "form_step"
   | "cta_click"

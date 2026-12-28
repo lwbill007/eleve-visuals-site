@@ -1322,7 +1322,7 @@ export default function AdminSessionsPage() {
               <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 sm:w-auto sm:justify-end">
                 <button type="button" onClick={() => reorder(item.id, -1)} className="py-1 text-sm text-fog">↑</button>
                 <button type="button" onClick={() => reorder(item.id, 1)} className="py-1 text-sm text-fog">↓</button>
-                <Link href={`/sessions/${item.slug}`} className="py-1 text-xs text-fog hover:text-cream">
+                <Link href={`/originals/${item.slug}`} className="py-1 text-xs text-fog hover:text-cream">
                   View
                 </Link>
                 <button

@@ -4,7 +4,7 @@ import { PageHero } from "@/components/ui/Section";
 import { getSiteConfig } from "@/lib/content";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 
-const LAST_UPDATED = "November 22, 2026";
+const LAST_UPDATED = "December 28, 2026";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -39,7 +39,11 @@ export default async function PrivacyPage() {
           business or brand name, project details, budget and timeline, social or portfolio
           links, and your answers to the form&apos;s questions. Sessions applications may also
           include portfolio images you upload and an emergency contact. Please only share an
-          emergency contact&apos;s details with their permission.
+          emergency contact&apos;s details with their permission. Applications to the talent
+          network, a casting call or the Muse Program collect your name, email, phone, city, the
+          roles you do, your availability, and links to your work and photos. The talent network
+          also asks for your experience, travel range, pay preference, interests and skills. We
+          ask you to confirm that you are 18 or older.
         </>
       ),
     },
@@ -59,7 +63,8 @@ export default async function PrivacyPage() {
       title: "How we use your information",
       body: (
         <>
-          To respond to your inquiry, prepare quotes and bookings, review Sessions applications,
+          To respond to your inquiry, prepare quotes and bookings, review Sessions, talent, casting and Muse applications,
+          contact people in the talent network about future casting,
           deliver your images and project files, send related emails (such as confirmations and
           replies), keep our records, protect the site from spam, and improve the website. We
           may use AI-assisted tools inside our private admin to help summarize inquiries and
@@ -101,8 +106,9 @@ export default async function PrivacyPage() {
       body: (
         <>
           We keep inquiry, booking and application records for as long as needed to respond,
-          deliver work, and meet legal, tax and accounting obligations. You can ask us to delete
-          your information at any time, subject to those obligations.
+          deliver work, and meet legal, tax and accounting obligations. Talent network
+          applications stay on file for future casting until you ask us to remove them. You can
+          ask us to delete your information at any time, subject to those obligations.
         </>
       ),
     },

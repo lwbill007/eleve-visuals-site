@@ -238,7 +238,7 @@ export async function analyzePlatformRoutes(
       continue;
     }
 
-    const volumeMatch = path.match(/^\/sessions\/([^/]+)$/);
+    const volumeMatch = path.match(/^\/originals\/([^/]+)$/);
     if (volumeMatch && !path.endsWith("/apply")) {
       const vol = volumeBySlug.get(volumeMatch[1]);
       if (vol) {
@@ -252,7 +252,7 @@ export async function analyzePlatformRoutes(
           pricing: [],
           ctas: isOpen
             ? [{ label: "Apply", href: `/sessions/${vol.slug}/apply` }]
-            : [{ label: "View sessions", href: "/sessions" }],
+            : [{ label: "View sessions", href: "/originals/sessions" }],
           seo: { title: vol.seoTitle || vol.title, description: vol.seoDescription, score: vol.seoDescription ? 80 : 60, issues: [] },
           branding: { tone: vol.mood || vol.theme || "editorial", consistency: 82, notes: [vol.directorsNote?.slice(0, 80) ?? ""] },
           imagery: { hasHero: Boolean(vol.posterImage || vol.bannerImage), galleryCount: 0, notes: [] },
@@ -468,7 +468,7 @@ export async function analyzePlatformRoutes(
       continue;
     }
 
-    if (path === "/sessions") {
+    if (path === "/originals/sessions") {
       understandings.push({
         route,
         title: "ÉLEVÉ Sessions Hub",

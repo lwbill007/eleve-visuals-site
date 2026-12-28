@@ -27,12 +27,12 @@ const getCachedSiteConfig = unstable_cache(
 );
 const getCachedNavigation = unstable_cache(
   async () => getNavigationConfig().catch(() => DEFAULT_NAVIGATION),
-  ["public-navigation-v1"],
+  ["public-navigation-v2"],
   { revalidate: 300, tags: ["navigation"] }
 );
 const getCachedHomepage = unstable_cache(
   async () => getHomepageContent().catch(() => DEFAULT_HOMEPAGE),
-  ["public-homepage-v1"],
+  ["public-homepage-v2"],
   { revalidate: 300, tags: ["homepage"] }
 );
 

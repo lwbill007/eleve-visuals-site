@@ -79,7 +79,7 @@ export function SessionsCommunity({
                   className="group"
                 >
                   {p.profileEnabled && p.slug ? (
-                    <Link href={`/sessions/cast/${p.slug}`} className="block">
+                    <Link href={`/talent/${p.slug}`} className="block">
                       {figure}
                     </Link>
                   ) : (

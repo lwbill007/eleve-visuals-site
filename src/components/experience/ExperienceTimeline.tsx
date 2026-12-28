@@ -4,24 +4,18 @@ export function ExperienceTimeline({ stages }: { stages: HomepageProcessStep[] }
   if (stages.length === 0) return null;
 
   return (
-    <section className="section-padding">
-      <div className="container-wide max-w-4xl">
+    <section className="section-padding bg-cream text-ink">
+      <div className="container-wide">
         <h2 className="sr-only">The stages of working together</h2>
-        <div className="relative">
-          <div className="absolute top-0 bottom-0 left-[27px] hidden w-px bg-stone/30 sm:block" />
-          <ol className="space-y-12">
-            {stages.map((stage) => (
-              <li key={`${stage.step}-${stage.title}`} className="relative sm:pl-20">
-                <span className="absolute top-0 left-0 hidden h-14 w-14 items-center justify-center border border-stone/40 bg-ink font-display text-xl text-accent sm:flex">
-                  {stage.step}
-                </span>
-                <p className="font-display text-2xl text-accent sm:hidden">{stage.step}</p>
-                <h3 className="mt-2 font-display text-2xl text-cream sm:mt-0">{stage.title}</h3>
-                <p className="body-lg mt-3 max-w-xl text-fog">{stage.description}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <ol className="border-t border-ink">
+          {stages.map((stage) => (
+            <li key={`${stage.step}-${stage.title}`} className="grid gap-3 border-b border-ink/30 py-8 md:grid-cols-12 md:items-baseline md:py-10">
+              <span className="text-ink/65 md:col-span-1">{stage.step}</span>
+              <h3 className="font-display text-[clamp(2.6rem,6vw,7rem)] leading-[0.92] tracking-[-0.035em] md:col-span-7">{stage.title}</h3>
+              <p className="max-w-lg text-lg leading-relaxed text-ink/75 md:col-span-4">{stage.description}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

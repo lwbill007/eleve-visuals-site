@@ -13,8 +13,6 @@ import { CREATIVE_DISCIPLINES } from "@/lib/sessions-experience";
 import { SessionsCinematicHero } from "@/components/sessions/SessionsCinematicHero";
 import { VolumeBrowser } from "@/components/sessions/VolumeBrowser";
 import { FeaturedSpotlight } from "@/components/sessions/FeaturedSpotlight";
-import { ProductionTimeline } from "@/components/sessions/ProductionTimeline";
-import { WhyJoin } from "@/components/sessions/WhyJoin";
 import { SessionsSocialProof, type ProofStat } from "@/components/sessions/SessionsSocialProof";
 import { SessionsAwards } from "@/components/sessions/SessionsAwards";
 import { SessionsCommunity } from "@/components/sessions/SessionsCommunity";
@@ -30,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     title: "ÉLEVÉ Sessions",
     description:
-      "An ongoing series of cinematic creative productions. Photographers, models, stylists, and artists are cast into limited Volumes — apply to be part of the next one.",
-    path: "/sessions",
+      "ÉLEVÉ Sessions, a series inside ÉLEVÉ Originals. Watch and browse every published volume.",
+    path: "/originals/sessions",
   });
 }
 
@@ -107,8 +105,6 @@ export default async function SessionsPage() {
 
       <CinematicGallery items={gallery} />
       <SessionsSocialProof stats={stats} />
-      <ProductionTimeline />
-      <WhyJoin />
       <SessionsAwards />
       <SessionsCommunity spotlights={alumni} />
 

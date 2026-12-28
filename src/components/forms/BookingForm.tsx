@@ -465,7 +465,7 @@ export function BookingForm({
               />
               <p className="border-l border-accent/40 pl-4 text-sm leading-relaxed text-fog">
                 ÉLEVÉ Sessions is a separate casting experience, not a client package.{" "}
-                <Link href="/sessions" className="text-accent link-underline">
+                <Link href="/originals/sessions" className="text-accent link-underline">
                   Browse the currently open volume
                 </Link>
                 .

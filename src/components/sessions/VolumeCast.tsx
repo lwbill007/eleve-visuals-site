@@ -146,7 +146,7 @@ function CastGridCard({
     return (
       <motion.li {...motionProps} className="min-w-0 list-none">
         <Link
-          href={`/sessions/cast/${member.slug}`}
+          href={`/talent/${member.slug}`}
           className={CARD_SURFACE}
           aria-label={`View ${name} profile`}
         >
@@ -265,7 +265,7 @@ export function VolumeCast({
                   {active.city && <p className="mt-1 text-sm text-muted">{active.city}</p>}
                   {active.enableProfile && active.slug && (
                     <Link
-                      href={`/sessions/cast/${active.slug}`}
+                      href={`/talent/${active.slug}`}
                       className="mt-3 inline-flex min-h-11 items-center text-xs tracking-[0.12em] text-accent uppercase hover:text-cream"
                     >
                       View full profile →
@@ -334,7 +334,7 @@ export function VolumeCast({
                         {appearances[active.slug].map((app) => (
                           <Link
                             key={app.slug}
-                            href={`/sessions/${app.slug}`}
+                            href={`/originals/${app.slug}`}
                             className="inline-flex min-h-11 max-w-full items-center rounded-full border border-stone/40 px-4 py-1 text-xs break-words text-cream transition-colors hover:border-accent hover:text-accent"
                           >
                             Vol. {app.volumeNumber} — {app.title}

@@ -30,29 +30,28 @@ test.describe("Public forms", () => {
     await page.goto("/book");
     await waitForSpamTiming(page);
 
-    // Service
-    await page.getByRole("radio", { name: /Portrait/i }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
+    // 1. Package
+    await page.getByRole("radio").first().click();
+    await page.getByRole("button", { name: "Plan this package" }).click();
 
-    // Budget & timing
-    await page.getByRole("radiogroup", { name: "Budget" }).getByRole("radio").first().click();
+    // 2. Planning details
     await page.locator("#preferredDate").fill(futureDate());
     await page.getByRole("button", { name: "Continue" }).click();
 
-    // Optional vision
+    // 3. Optional vision
     await page.locator("#feelingPrompt").fill(
       "Confident, elevated, and intentional — work that feels premium."
     );
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Review inquiry" }).click();
 
-    // Contact
+    // 4. Contact and review
     await page.locator("#fullName").fill("E2E Booking User");
     await page.locator("#email").fill("e2e-booking@example.com");
     await page.locator("#phone").fill("5551234567");
     await page.getByRole("checkbox", { name: /booking terms/i }).check();
     await page.getByRole("button", { name: /Submit inquiry/i }).click();
 
-    await expect(page.getByText(/Welcome to ÉLEVÉ|Inquiry received/i)).toBeVisible({
+    await expect(page.getByText(/Welcome to ÉLEVÉ|Inquiry received/i).first()).toBeVisible({
       timeout: 15_000,
     });
   });
@@ -76,6 +75,7 @@ test.describe("Public forms", () => {
     await page.getByRole("button", { name: "Continue" }).click();
 
     const textareas = page.locator("textarea");
+    await expect(textareas.first()).toBeVisible();
     const count = await textareas.count();
     for (let i = 0; i < count; i++) {
       await textareas.nth(i).fill(
@@ -89,13 +89,14 @@ test.describe("Public forms", () => {
     await page.getByLabel(/creative direction/i).check();
     await page.getByRole("button", { name: "Continue" }).click();
 
+    await page.getByLabel(/read the collaboration terms/i).check();
     await page.getByLabel(/curated creative/i).check();
     await page.getByLabel(/does not guarantee/i).check();
     await page.getByLabel(/production guidelines/i).check();
     await page.getByLabel(/information provided is accurate/i).check();
     await page.getByRole("button", { name: "Submit Application" }).click();
 
-    await expect(page.getByText(/Application Received|Application received/i)).toBeVisible({
+    await expect(page.getByText(/Application Received|Application received/i).first()).toBeVisible({
       timeout: 15_000,
     });
   });

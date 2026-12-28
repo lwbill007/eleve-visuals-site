@@ -13,7 +13,7 @@ export function SessionApplicationHero({ volume }: { volume: SessionVolumeDTO })
   return (
     <section className="relative border-b border-stone/30 bg-ink-soft">
       <div className="container-wide px-5 pt-24 pb-12 md:px-8 md:pt-32 md:pb-20 lg:px-12">
-        <Link href={`/sessions/${volume.slug}`} className="label-caps mb-5 inline-flex min-h-11 items-center text-fog hover:text-cream md:mb-8">
+        <Link href={`/originals/${volume.slug}`} className="label-caps mb-5 inline-flex min-h-11 items-center text-fog hover:text-cream md:mb-8">
           ← Back to Vol. {volume.volumeNumber}
         </Link>
 

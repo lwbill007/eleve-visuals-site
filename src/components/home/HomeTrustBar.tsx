@@ -56,7 +56,7 @@ export function HomeTrustBar({
                 onClick={() =>
                   trackEngagement({ event: "cta_click", path: "/", label: "trust_bar_book" })
                 }
-                className="link-underline inline-flex min-h-11 items-center text-xs tracking-[0.2em] text-ink uppercase"
+                className="inline-flex min-h-11 underline-offset-8 hover:underline items-center text-xs tracking-[0.2em] text-ink uppercase"
               >
                 {content.primaryCtaLabel === "Book Your Experience"
                   ? "Start a Project"
