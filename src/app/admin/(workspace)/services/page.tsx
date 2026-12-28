@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-fetch";
+import { AdminPageHeader } from "@/components/admin/os/AdminOSComponents";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   AdminField,
@@ -190,13 +191,14 @@ export default function AdminServicesPage() {
 
   return (
     <AdminShell title="Services">
+      <AdminPageHeader title="Services" description="What you offer and the words for each." />
       <div className="mb-6 flex gap-2">
         {(["services", "page"] as const).map((mode) => (
           <button
             key={mode}
             type="button"
             onClick={() => setView(mode)}
-            className={`px-3 py-1.5 text-xs uppercase ${
+            className={`px-3 py-1.5 text-xs ${
               view === mode ? "bg-cream text-ink" : "border border-stone/50 text-fog"
             }`}
           >
@@ -262,7 +264,7 @@ export default function AdminServicesPage() {
             <div className="space-y-8">
               {pageContent.sections.map((section, index) => (
                 <div key={section.slug || index} className="space-y-4 border border-stone/20 p-4">
-                  <p className="text-xs tracking-wide text-muted uppercase">{section.eyebrow || `Section ${index + 1}`}</p>
+                  <p className="text-xs text-muted ">{section.eyebrow || `Section ${index + 1}`}</p>
                   <AdminField label="Eyebrow">
                     <AdminInput
                       value={section.eyebrow}
@@ -507,7 +509,7 @@ export default function AdminServicesPage() {
         <button
           type="button"
           onClick={startNew}
-          className="bg-cream px-4 py-2 text-xs tracking-[0.15em] text-ink uppercase"
+          className="bg-cream px-4 py-2 text-xs text-ink "
         >
           Add Service
         </button>
@@ -657,7 +659,7 @@ export default function AdminServicesPage() {
                 type="button"
                 onClick={save}
                 disabled={saving || uploadsActive}
-                className="w-full bg-cream py-3 text-xs tracking-[0.15em] text-ink uppercase disabled:opacity-50"
+                className="w-full bg-cream py-3 text-xs text-ink disabled:opacity-50"
               >
                 {uploadsActive ? "Wait for uploads…" : saving ? "Saving..." : "Save Service"}
               </button>

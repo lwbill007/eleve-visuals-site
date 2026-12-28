@@ -218,7 +218,7 @@ export function FeaturedVideoManager({
       {loading ? (
         <p className="text-sm text-fog">Loading videos…</p>
       ) : rows.length === 0 ? (
-        <p className="rounded border border-stone/30 bg-ink-soft/40 px-4 py-6 text-sm text-fog">
+        <p className=" border border-stone/30 bg-ink-soft/40 px-4 py-6 text-sm text-fog">
           No videos uploaded yet. Add videos in the sections above, then pick one here.
         </p>
       ) : (
@@ -230,11 +230,11 @@ export function FeaturedVideoManager({
             return (
               <li
                 key={row.url}
-                className={`flex flex-col gap-4 rounded border p-4 sm:flex-row sm:items-center ${
+                className={`flex flex-col gap-4 border p-4 sm:flex-row sm:items-center ${
                   isFeatured ? "border-accent/60 bg-accent/5" : "border-stone/30 bg-ink-soft/20"
                 }`}
               >
-                <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded bg-black sm:w-40">
+                <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-black sm:w-40">
                   <video
                     src={row.url}
                     muted
@@ -248,11 +248,11 @@ export function FeaturedVideoManager({
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-medium text-cream">{row.title}</p>
                     {isFeatured && (
-                      <span className="rounded bg-accent px-2 py-0.5 text-[0.65rem] font-semibold tracking-[0.15em] text-ink uppercase">
+                      <span className=" bg-accent px-2 py-0.5 text-xs font-semibold text-ink ">
                         FEATURED
                       </span>
                     )}
-                    <span className="text-[0.65rem] tracking-[0.12em] text-fog uppercase">
+                    <span className="text-xs text-fog ">
                       {sourceLabel(row.source)}
                     </span>
                   </div>

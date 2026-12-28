@@ -1,377 +1,298 @@
-import type {
-  SessionVolumeDTO,
-  SessionsApplicationContent,
-  CastAppearance,
-  CastMemberDTO,
-} from "@/lib/types";
-import { getSessionCtaMessage, getSessionStatusLabel } from "@/lib/session-volume";
-import { castDisplayName } from "@/lib/cast";
-import { countVolumeVideos } from "@/lib/volume-watch";
-import { Button } from "@/components/ui/Button";
-import { SessionCountdown } from "@/components/sessions/SessionCountdown";
-import { VolumeHero } from "@/components/sessions/VolumeHero";
-import { VolumeWatchSection } from "@/components/sessions/VolumeWatchSection";
-import { VolumeFeaturedGallery } from "@/components/sessions/VolumeFeaturedGallery";
-import { VolumeGallery } from "@/components/sessions/VolumeGallery";
-import { VolumeTimeline } from "@/components/sessions/VolumeTimeline";
-import { VolumeAwards, type VolumeAwardEntry } from "@/components/sessions/VolumeAwards";
-import { VolumeTestimonials } from "@/components/sessions/VolumeTestimonials";
-import { RelatedVolumes } from "@/components/sessions/RelatedVolumes";
-import { VolumeCast } from "@/components/sessions/VolumeCast";
-import { VolumeCredits } from "@/components/sessions/VolumeCredits";
-import { VolumeBTS } from "@/components/sessions/VolumeBTS";
-import { VolumeProductionInfo } from "@/components/sessions/VolumeProductionInfo";
-import type { LightboxItem } from "@/components/sessions/MediaLightbox";
+import Image from "next/image";
+import Link from "next/link";
+import type { CastMemberDTO, SessionVolumeDTO } from "@/lib/types";
+import { getSessionCtaMessage } from "@/lib/session-volume";
+import { CAST_ROLE_LABELS, castDisplayName, castLinks } from "@/lib/cast";
+import { volumeToItem } from "@/lib/productions";
+import { Player } from "@/components/originals/ProductionDetail";
+import { ProductionBillboard } from "@/components/originals/ProductionBillboard";
+import { ShareActions } from "@/components/originals/ShareActions";
+import { Row } from "@/components/talent/PageParts";
+import { CastWall } from "./CastWall";
+import { SessionCountdown } from "./SessionCountdown";
+import { StillsWall } from "./StillsWall";
 
-function ResourceLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex items-center justify-between gap-4 border border-stone/40 px-5 py-4 text-sm text-cream transition-colors hover:border-accent hover:text-accent"
-    >
-      <span className="min-w-0 break-words">{label}</span>
-      <span aria-hidden className="shrink-0">↗</span>
-    </a>
-  );
-}
-
-function isDirectAudio(url: string): boolean {
-  return /\.(mp3|wav|m4a|ogg|aac|flac)(\?|#|$)/i.test(url);
-}
+const paragraphs = (text: string) => text.split("\n").filter(Boolean);
+const isDirectAudio = (url: string) => /\.(mp3|wav|m4a|ogg|aac|flac)(\?|#|$)/i.test(url);
 
 function playlistEmbed(url: string): string | null {
   const spotify = url.match(/spotify\.com\/(playlist|album|track)\/([\w]+)/i);
   if (spotify) return `https://open.spotify.com/embed/${spotify[1]}/${spotify[2]}`;
-  if (/music\.apple\.com/i.test(url)) {
-    return url.replace("music.apple.com", "embed.music.apple.com");
-  }
-  if (/youtube\.com\/(playlist|embed)|youtu\.be/i.test(url)) {
-    const list = url.match(/[?&]list=([\w-]+)/i);
-    if (list) return `https://www.youtube.com/embed/videoseries?list=${list[1]}`;
-  }
-  return null;
+  if (/music\.apple\.com/i.test(url)) return url.replace("music.apple.com", "embed.music.apple.com");
+  const list = /youtube\.com\/(playlist|embed)|youtu\.be/i.test(url) && url.match(/[?&]list=([\w-]+)/i);
+  return list ? `https://www.youtube.com/embed/videoseries?list=${list[1]}` : null;
+}
+
+/** Every film and clip on the volume, once each, with a plain title. */
+function videosOf(v: SessionVolumeDTO) {
+  const all = [
+    { url: v.featuredVideoUrl, title: `${v.title}, the film` },
+    { url: v.teaserVideoUrl, title: `${v.title}, trailer` },
+    ...v.videos.map((url, i) => ({ url, title: `${v.title}, video${v.videos.length > 1 ? ` ${i + 1}` : ""}` })),
+    ...v.interviews.map((url, i) => ({ url, title: `${v.title}, interview${v.interviews.length > 1 ? ` ${i + 1}` : ""}` })),
+  ];
+  const seen = new Set<string>();
+  return all.filter((x): x is { url: string; title: string } => {
+    if (!x.url?.trim() || seen.has(x.url)) return false;
+    seen.add(x.url);
+    return true;
+  });
+}
+
+function Text({ children }: { children: string }) {
+  return (
+    <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
+      {paragraphs(children).map((p, i) => <p key={i}>{p}</p>)}
+    </div>
+  );
 }
 
 export function SessionDetailView({
-  volume,
+  volume: v,
   canApply,
   cast = [],
-  appearances = {},
-  acceptedCount = 0,
-  recommended = [],
-  comingSoon = [],
+  others = [],
+  url,
 }: {
   volume: SessionVolumeDTO;
-  applicationContent: SessionsApplicationContent;
   canApply: boolean;
   cast?: CastMemberDTO[];
-  appearances?: Record<string, CastAppearance[]>;
-  acceptedCount?: number;
-  recommended?: SessionVolumeDTO[];
-  comingSoon?: SessionVolumeDTO[];
+  others?: SessionVolumeDTO[];
+  url: string;
 }) {
-  const productionInfo = [
-    { label: "Volume", value: `Vol. ${volume.volumeNumber}` },
-    { label: "Theme", value: volume.theme },
-    { label: "Genre", value: volume.genre },
-    { label: "Season", value: volume.season },
-    { label: "Shoot Date", value: volume.sessionDate },
-    { label: "Runtime", value: volume.runtime },
-    { label: "Location", value: volume.city || volume.location },
-    { label: "Creative Director", value: volume.creativeDirector },
-    { label: "Mood", value: volume.mood },
-    { label: "Dress Code", value: volume.dressCode },
-    { label: "Difficulty", value: volume.difficulty },
-    { label: "Accepted", value: acceptedCount > 0 ? String(acceptedCount) : "" },
-    { label: "Status", value: getSessionStatusLabel(volume.status) },
-    { label: "Gallery Delivery", value: volume.galleryDelivery },
-  ].filter((item) => item.value);
-
-  const galleryItems: LightboxItem[] = volume.gallery.map((src) => ({
-    type: "image",
-    src,
-    alt: `${volume.title} — ${volume.theme}`,
-  }));
-
-  const btsPhotoItems: LightboxItem[] = volume.btsGallery.map((src) => ({
-    type: "image",
-    src,
-    alt: `${volume.title} — behind the scenes`,
-  }));
-
-  const moodboardItems: LightboxItem[] = volume.moodBoard.map((src) => ({
-    type: "image",
-    src,
-    alt: `${volume.title} — moodboard`,
-  }));
-
-  const awardEntries: VolumeAwardEntry[] = cast.flatMap((m) =>
-    m.awards.map((a) => ({
-      ...a,
-      winnerName: castDisplayName(m),
-      winnerSlug: m.slug,
-      winnerEnabled: m.enableProfile,
-    }))
-  );
-
-  const hasCreativeVision =
-    volume.creativeBrief || volume.directorsNote || volume.colorPalette.length > 0 || volume.inspirations.length > 0;
-
-  const videoCount = countVolumeVideos(volume);
-  const showFullGalleryOnly = galleryItems.length > 0 && galleryItems.length <= 6;
+  const { artwork, posterAlt, status } = volumeToItem(v);
+  const facts = [
+    ["Theme", v.theme], ["Genre", v.genre], ["Year", v.year], ["Shot on", v.sessionDate], ["Place", v.city || v.location],
+    ["Running time", v.runtime], ["Creative director", v.creativeDirector], ["Mood", v.mood], ["Dress code", v.dressCode],
+    ["Status", status],
+  ].filter(([, value]) => value);
+  const videos = videosOf(v);
+  const photos = (srcs: string[], what: string) =>
+    srcs.map((src, i) => ({ type: "image" as const, src, alt: `${v.title}, ${what} ${i + 1} of ${srcs.length}` }));
+  const awards = cast.flatMap((m) => m.awards.map((a) => ({ ...a, winner: castDisplayName(m) })));
+  const files = [
+    ...(v.wardrobeGuide ? [{ url: v.wardrobeGuide, label: "Wardrobe guide" }] : []),
+    ...(v.callSheet ? [{ url: v.callSheet, label: "Call sheet" }] : []),
+    ...v.resources,
+  ];
+  const finished = v.status === "completed" || v.status === "archived";
+  const applyHref = `/sessions/${v.slug}/apply`;
 
   return (
     <>
-      <VolumeHero
-        volume={volume}
-        canApply={canApply}
-        featuredVideoUrl={volume.featuredVideoUrl}
-        frameCount={galleryItems.length}
-        castCount={cast.length}
-        videoCount={videoCount}
-      />
-
-      {volume.synopsis && (
-        <section className="section-padding border-b border-stone/30 bg-ink">
-          <div className="container-narrow">
-            <p className="label-caps mb-6 text-accent">Official Synopsis</p>
-            <div className="space-y-6">
-              {volume.synopsis.split("\n").filter(Boolean).map((p, i) => (
-                <p key={i} className="font-display text-2xl leading-relaxed text-cream-dim text-balance md:text-3xl">
-                  {p}
-                </p>
-              ))}
-            </div>
+      <section className="pb-20 pt-32 md:pb-28 md:pt-40">
+        <div className="gutter">
+          <div className="container-wide">
+            <Link href="/originals/sessions" className="inline-flex min-h-11 items-center text-fog hover:text-cream">← ÉLEVÉ Sessions, volume {v.volumeNumber}</Link>
+            <h1 className="mt-4 font-display text-[clamp(4.2rem,15vw,19rem)] leading-[0.84] tracking-[-0.045em] text-balance">{v.title}</h1>
           </div>
-        </section>
-      )}
-
-      <VolumeWatchSection volume={volume} />
-
-      <VolumeCast members={cast} appearances={appearances} volumeNumber={volume.volumeNumber} />
-
-      {showFullGalleryOnly ? (
-        <VolumeGallery
-          id="gallery"
-          title="Gallery"
-          subtitle="Still frames from the production."
-          items={galleryItems}
-        />
-      ) : (
-        <VolumeFeaturedGallery title="Gallery" volumeTitle={volume.title} items={galleryItems} />
-      )}
-
-      <VolumeBTS
-        volume={volume}
-        photoItems={btsPhotoItems}
-        videoUrls={volume.videos}
-        interviewUrls={volume.interviews}
-      />
-
-      <VolumeTimeline status={volume.status} />
-
-      <VolumeProductionInfo items={productionInfo} />
-
-      {hasCreativeVision && (
-        <section className="section-padding border-b border-stone/30 bg-ink-soft">
-          <div className="container-wide grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="label-caps mb-6 text-accent">Creative Vision</p>
-              <div className="space-y-5">
-                {(volume.creativeBrief || volume.directorsNote)
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((p, i) => (
-                    <p key={i} className="body-lg text-fog">{p}</p>
-                  ))}
+        </div>
+        {artwork.length > 0 ? (
+          <div className="mt-10 flex snap-x gap-1.5 overflow-x-auto [scrollbar-width:none] md:mt-16 md:overflow-hidden [&::-webkit-scrollbar]:hidden">
+            {artwork.map((src, i) => (
+              <Image key={src} src={src} alt={i === 0 ? posterAlt : ""} width={1600} height={900} priority={i === 0} sizes="(max-width: 768px) 150vw, 80vw" className="h-[74vw] w-auto max-w-none shrink-0 snap-start md:h-[42vw]" />
+            ))}
+          </div>
+        ) : null}
+        <div className="gutter mt-10 md:mt-16">
+          <div className="container-wide grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              {v.subtitle ? <p className="font-display text-3xl leading-tight md:text-5xl">{v.subtitle}</p> : null}
+              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+                {canApply ? <Link href={applyHref} className="inline-flex min-h-14 items-center bg-cream px-9 text-ink hover:bg-accent">Apply for this volume</Link> : null}
+                <ShareActions title={v.title} url={url} />
               </div>
-              {volume.inspirations.length > 0 && (
-                <div className="mt-10">
-                  <p className="label-caps mb-4 text-fog">Inspirations & References</p>
-                  <div className="flex flex-wrap gap-2">
-                    {volume.inspirations.map((item) => (
-                      <span key={item} className="rounded-full border border-stone/40 px-4 py-1.5 text-xs text-cream-dim">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
+              {canApply && v.applicationDeadline ? <div className="mt-5"><SessionCountdown deadline={v.applicationDeadline} /></div> : null}
+            </div>
+            <dl className="border-t border-stone lg:col-span-5 lg:col-start-8">
+              {facts.map(([k, value]) => (
+                <div key={k} className="grid grid-cols-[9rem_1fr] border-b border-stone/60 py-3">
+                  <dt className="text-fog">{k}</dt>
+                  <dd>{value}</dd>
                 </div>
-              )}
-            </div>
-            {volume.colorPalette.length > 0 && (
-              <div className="lg:col-span-5">
-                <p className="label-caps mb-4 text-fog">Color Palette</p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {volume.colorPalette.map((color) => (
-                    <div key={color} className="overflow-hidden border border-stone/30">
-                      <div className="h-20 w-full" style={{ backgroundColor: color }} />
-                      <p className="bg-ink px-2 py-1.5 text-[0.65rem] tracking-wide text-muted uppercase">{color}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      <VolumeCredits members={cast} volumeNumber={volume.volumeNumber} title={volume.title} />
-
-      <VolumeAwards awards={awardEntries} />
-
-      {volume.sponsors.length > 0 && (
-        <section className="section-padding border-b border-stone/30">
-          <div className="container-wide text-center">
-            <p className="label-caps mb-10 text-fog">Presented With</p>
-            <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
-              {volume.sponsors.map((sponsor, i) => {
-                const inner = sponsor.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={sponsor.logo} alt={sponsor.name} className="h-12 w-auto object-contain" />
-                ) : (
-                  <span className="font-display text-xl text-cream-dim">{sponsor.name}</span>
-                );
-                return sponsor.url ? (
-                  <a key={i} href={sponsor.url} target="_blank" rel="noopener noreferrer" className="opacity-70 transition-opacity hover:opacity-100">
-                    {inner}
-                  </a>
-                ) : (
-                  <span key={i} className="opacity-80">{inner}</span>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <VolumeTestimonials testimonials={volume.testimonials} />
-
-      {moodboardItems.length > 0 && (
-        <VolumeGallery title="Moodboard" subtitle="The visual language behind the Volume." items={moodboardItems} tone="soft" />
-      )}
-
-      {volume.audio.length > 0 && (
-        <section className="section-padding border-b border-stone/30 bg-ink-soft">
-          <div className="container-narrow">
-            <p className="label-caps mb-6 text-fog">Audio & Interviews</p>
-            <div className="space-y-4">
-              {volume.audio.map((src, i) =>
-                isDirectAudio(src) ? (
-                  // eslint-disable-next-line jsx-a11y/media-has-caption
-                  <audio key={`${src}-${i}`} src={src} controls className="w-full" />
-                ) : (
-                  <a
-                    key={`${src}-${i}`}
-                    href={src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block border border-stone/40 px-5 py-3 text-sm break-all text-cream hover:border-accent hover:text-accent"
-                  >
-                    Listen → {src}
-                  </a>
-                )
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {volume.playlistUrl && (
-        <section className="section-padding border-b border-stone/30">
-          <div className="container-narrow">
-            <p className="label-caps mb-6 text-accent">Soundtrack</p>
-            {playlistEmbed(volume.playlistUrl) ? (
-              <div className="overflow-hidden border border-stone/30">
-                <iframe
-                  src={playlistEmbed(volume.playlistUrl)!}
-                  title={`${volume.title} soundtrack`}
-                  className="h-80 w-full sm:h-[26rem]"
-                  loading="lazy"
-                  allow="encrypted-media; clipboard-write; autoplay"
-                />
-              </div>
-            ) : (
-              <a
-                href={volume.playlistUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-stone/40 px-5 py-3 text-sm text-cream hover:border-accent hover:text-accent"
-              >
-                Open the playlist →
-              </a>
-            )}
-          </div>
-        </section>
-      )}
-
-      {(volume.callSheet || volume.wardrobeGuide || volume.resources.length > 0) && (
-        <section className="section-padding border-b border-stone/30 bg-ink-soft">
-          <div className="container-narrow">
-            <p className="label-caps mb-6 text-fog">Files & Resources</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {volume.wardrobeGuide && <ResourceLink href={volume.wardrobeGuide} label="Wardrobe Guide" />}
-              {volume.callSheet && <ResourceLink href={volume.callSheet} label="Call Sheet" />}
-              {volume.resources.map((r) => (
-                <ResourceLink key={r.url} href={r.url} label={r.label} />
               ))}
-            </div>
+            </dl>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {volume.faqs.length > 0 && (
-        <section className="section-padding border-b border-stone/30">
-          <div className="container-narrow">
-            <h2 className="headline-md mb-10 text-center">Frequently Asked</h2>
-            <div className="divide-y divide-stone/30 border-y border-stone/30">
-              {volume.faqs.map((faq, i) => (
-                <details key={i} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-cream">
-                    <span className="min-w-0 font-display text-lg break-words">{faq.question}</span>
-                    <span className="shrink-0 text-accent transition-transform group-open:rotate-45">+</span>
-                  </summary>
-                  <div className="mt-3 space-y-3">
-                    {faq.answer.split("\n").filter(Boolean).map((p, j) => (
-                      <p key={j} className="text-sm leading-relaxed text-fog">{p}</p>
-                    ))}
-                  </div>
-                </details>
-              ))}
-            </div>
+      {v.synopsis ? (
+        <section className="section-padding bg-accent text-ink">
+          <div className="container-wide max-w-6xl! space-y-6">
+            {paragraphs(v.synopsis).map((p, i) => <p key={i} className="font-display text-3xl leading-tight md:text-6xl md:leading-[1.05]">{p}</p>)}
           </div>
         </section>
-      )}
+      ) : null}
+
+      {videos.length > 0 ? (
+        <section id="watch" className="section-padding" aria-label="Watch">
+          <div className="container-wide space-y-14">
+            {videos.map((x) => <Player key={x.url} url={x.url} title={x.title} />)}
+          </div>
+        </section>
+      ) : null}
+
+      {v.gallery.length > 0 ? (
+        <section id="gallery" className={`section-padding ${videos.length > 0 ? "pt-0!" : ""}`}>
+          <div className="container-wide">
+            <h2 className="display-lg mb-12 md:mb-20">Photographs</h2>
+            <StillsWall items={photos(v.gallery, "photograph")} />
+          </div>
+        </section>
+      ) : null}
+
+      {cast.length > 0 ? (
+        <section id="cast" className="section-padding bg-cream text-ink">
+          <div className="container-wide">
+            <h2 className="display-lg mb-12 md:mb-20">Who made it</h2>
+            <CastWall
+              people={cast.map((m) => ({
+                key: m.id,
+                name: castDisplayName(m),
+                role: CAST_ROLE_LABELS[m.role],
+                image: m.profilePhoto,
+                ...(m.enableProfile && m.slug ? { href: `/talent/${m.slug}` } : { bio: m.bio, links: castLinks(m) }),
+              }))}
+            />
+          </div>
+        </section>
+      ) : null}
+
+      {v.btsGallery.length > 0 || v.productionNotes ? (
+        <section id="bts" className="section-padding">
+          <div className="container-wide">
+            <h2 className="display-lg mb-12 md:mb-20">Behind the scenes</h2>
+            {v.productionNotes ? <div className="mb-14"><Text>{v.productionNotes}</Text></div> : null}
+            {v.btsGallery.length > 0 ? <StillsWall items={photos(v.btsGallery, "behind the scenes")} /> : null}
+          </div>
+        </section>
+      ) : null}
+
+      {v.creativeBrief || v.directorsNote ? <Row title="The idea"><Text>{v.creativeBrief || v.directorsNote}</Text></Row> : null}
+      {v.inspirations.length > 0 ? <Row title="Inspired by"><Text>{v.inspirations.join("\n")}</Text></Row> : null}
+      {v.colorPalette.length > 0 ? (
+        <Row title="Colours">
+          <div className="flex h-40">{v.colorPalette.map((c) => <div key={c} className="flex-1" style={{ backgroundColor: c }} role="img" aria-label={c} />)}</div>
+        </Row>
+      ) : null}
+      {v.moodBoard.length > 0 ? (
+        <section className="section-padding border-t border-stone/40">
+          <div className="container-wide">
+            <h2 className="display-lg mb-12 md:mb-20">Moodboard</h2>
+            <StillsWall items={photos(v.moodBoard, "moodboard")} />
+          </div>
+        </section>
+      ) : null}
+
+      {awards.length > 0 ? (
+        <Row title="Awards">
+          <ul className="border-t border-stone">
+            {awards.map((a, i) => (
+              <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-stone py-4">
+                <span className="font-display text-2xl">{a.name}</span>
+                <span>{[a.winner, a.year].filter(Boolean).join(", ")}</span>
+                {a.reason ? <span className="mt-1 w-full text-fog">{a.reason}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </Row>
+      ) : null}
+
+      {v.testimonials.length > 0 ? (
+        <Row title="In their words">
+          <div className="space-y-12">
+            {v.testimonials.map((t, i) => (
+              <figure key={i}>
+                <blockquote className="font-display text-2xl leading-snug md:text-4xl">&ldquo;{t.quote}&rdquo;</blockquote>
+                <figcaption className="mt-3 text-fog">{[t.name, t.role].filter(Boolean).join(", ")}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Row>
+      ) : null}
+
+      {v.audio.length > 0 || v.playlistUrl ? (
+        <Row title="Sound">
+          <div className="space-y-5">
+            {v.audio.map((src) =>
+              isDirectAudio(src) ? (
+                // eslint-disable-next-line jsx-a11y/media-has-caption
+                <audio key={src} src={src} controls className="w-full" />
+              ) : (
+                <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="block underline underline-offset-4 break-all">{src}</a>
+              )
+            )}
+            {v.playlistUrl ? (
+              playlistEmbed(v.playlistUrl) ? (
+                <iframe src={playlistEmbed(v.playlistUrl)!} title={`${v.title} soundtrack`} className="h-96 w-full" loading="lazy" allow="encrypted-media; clipboard-write; autoplay" />
+              ) : (
+                <a href={v.playlistUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">Open the playlist</a>
+              )
+            ) : null}
+          </div>
+        </Row>
+      ) : null}
+
+      {files.length > 0 ? (
+        <Row title="Files">
+          <ul className="border-t border-stone">
+            {files.map((f) => (
+              <li key={f.url} className="border-b border-stone">
+                <a href={f.url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center text-lg break-words hover:text-accent">{f.label}</a>
+              </li>
+            ))}
+          </ul>
+        </Row>
+      ) : null}
+
+      {v.sponsors.length > 0 ? (
+        <Row title="Made with">
+          <ul className="flex flex-wrap items-center gap-x-12 gap-y-8">
+            {v.sponsors.map((s, i) => {
+              const mark = s.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={s.logo} alt={s.name} className="h-12 w-auto object-contain" />
+              ) : (
+                <span className="font-display text-2xl">{s.name}</span>
+              );
+              return <li key={i}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{mark}</a> : mark}</li>;
+            })}
+          </ul>
+        </Row>
+      ) : null}
+
+      {v.faqs.length > 0 ? (
+        <Row title="Questions">
+          <div className="border-t border-stone">
+            {v.faqs.map((faq, i) => (
+              <details key={i} className="border-b border-stone py-5">
+                <summary className="min-h-11 cursor-pointer font-display text-2xl break-words">{faq.question}</summary>
+                <div className="mt-3"><Text>{faq.answer}</Text></div>
+              </details>
+            ))}
+          </div>
+        </Row>
+      ) : null}
 
       {canApply ? (
-        <section id="apply" className="section-padding border-b border-stone/30 bg-ink">
-          <div className="container-narrow text-center">
-            <p className="label-caps mb-4 text-accent">The Casting Call</p>
-            <h2 className="headline-lg mb-5">This could be your Volume.</h2>
-            <p className="body-lg mx-auto mb-8 max-w-xl text-fog">
-              Applications for <span className="text-cream">{volume.title}</span> are open. Complete the curated
-              application to be considered for this production.
-            </p>
-            {volume.applicationDeadline && (
-              <div className="mb-8">
-                <SessionCountdown deadline={volume.applicationDeadline} />
-              </div>
-            )}
-            <Button href={`/sessions/${volume.slug}/apply`} size="lg">
-              Begin Application
-            </Button>
+        <Row title="Applications are open." tone="gold">
+          <div id="apply">
+            <p className="max-w-xl text-lg leading-relaxed">Applying for {v.title} is free. We choose the cast to fit the idea, not by follower count.</p>
+            <Link href={applyHref} className="mt-8 inline-flex min-h-14 items-center bg-cream px-9">Apply for this volume</Link>
           </div>
-        </section>
-      ) : (
-        <section className="section-padding border-b border-stone/30 bg-ink">
-          <div className="container-narrow text-center">
-            <p className="text-sm tracking-[0.15em] text-fog uppercase">{getSessionCtaMessage(volume.status)}</p>
-          </div>
-        </section>
-      )}
+        </Row>
+      ) : !finished ? (
+        <Row title="Applications">
+          <p className="text-lg">{getSessionCtaMessage(v.status)}</p>
+        </Row>
+      ) : null}
 
-      <RelatedVolumes recommended={recommended} comingSoon={comingSoon} />
+      {others.length > 0 ? (
+        <section className="border-t border-stone/40 pb-24 pt-16 md:pb-36 md:pt-24">
+          <h2 className="gutter display-lg">{others.length === 1 ? "The other volume" : "More volumes"}</h2>
+          {others.map((o) => <ProductionBillboard key={o.id} item={volumeToItem(o)} />)}
+        </section>
+      ) : null}
     </>
   );
 }

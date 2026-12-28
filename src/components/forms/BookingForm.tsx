@@ -27,7 +27,7 @@ import {
   normalizeBookingPayload,
   type BookingFormData,
 } from "@/lib/booking";
-import { formatPackageRate, getPackageById } from "@/lib/booking-packages";
+import { formatPackageRate, getPackageById, type BookingPackage } from "@/lib/booking-packages";
 import { cn } from "@/lib/utils";
 import {
   isValidEmail,
@@ -97,6 +97,7 @@ export function BookingForm({
   const [minDate, setMinDate] = useState("");
   const idempotencyKeyRef = useRef("");
   const initialSelectionHandledRef = useRef(false);
+  const formTopRef = useRef<HTMLDivElement>(null);
   const campaignTagRef = useRef<CampaignTag | null>(null);
 
   useEffect(() => {
@@ -299,7 +300,7 @@ export function BookingForm({
       ...(campaignTagRef.current ? { metadata: { ...campaignTagRef.current } } : {}),
     });
     setStep((s) => Math.min(s + 1, BOOKING_STEPS.length));
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    formTopRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   const goBack = () => {
@@ -404,27 +405,17 @@ export function BookingForm({
         message={bookPage.successMessage}
         nextSteps={bookPage.nextSteps}
         inquiryId={inquiryId}
-        status="lead"
         packageName={selectedPackage?.name}
-        responseTime={responseTime}
       />
     );
   }
 
   return (
-    <div className="relative pb-28 md:pb-12">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <BookingProgress currentStep={step} />
-        <div className="flex items-center gap-3 text-xs text-muted" aria-live="polite">
-          {draftRestored && <span className="text-accent">Draft restored</span>}
-          {autosaved && <span>Saved</span>}
-          <span className="text-cream-dim">Reply {responseTime}</span>
-        </div>
-      </div>
-
-      <p className="mb-8 max-w-2xl text-sm text-fog">
-        This is an inquiry — not an instant booking or payment. Share the essentials; we refine
-        creative scope together after you submit.
+    <div ref={formTopRef} className="scroll-mt-24 pb-20 md:pb-0">
+      <BookingProgress currentStep={step} />
+      <p className="mt-5 mb-14 min-h-6 text-sm text-fog md:mb-20" aria-live="polite">
+        {draftRestored ? "We kept what you filled in last time. " : ""}
+        {autosaved ? "Saved." : ""}
       </p>
 
       <AnimatePresence mode="wait">
@@ -436,7 +427,7 @@ export function BookingForm({
           transition={{ duration: 0.45, ease }}
         >
           {step === 1 && (
-            <section className="space-y-6">
+            <section className="space-y-16">
               <PackageShowcase
                 selectedId={data.packageId}
                 error={errors.packageId}
@@ -463,32 +454,16 @@ export function BookingForm({
                   });
                 }}
               />
-              <p className="border-l border-accent/40 pl-4 text-sm leading-relaxed text-fog">
-                ÉLEVÉ Sessions is a separate casting experience, not a client package.{" "}
-                <Link href="/originals/sessions" className="text-accent link-underline">
-                  Browse the currently open volume
-                </Link>
-                .
+              <p className="max-w-2xl border-t border-cream pt-6 leading-relaxed">
+                Want to be in front of the camera for one of our own productions? ÉLEVÉ Sessions is a separate
+                casting experience, and it is free.{" "}
+                <Link href="/originals/sessions" className="underline underline-offset-4">See Sessions</Link>
               </p>
             </section>
           )}
 
           {step === 2 && (
-            <section className="space-y-6">
-              <div>
-                <p className="label-caps text-accent">Step 2 · Plan the logistics</p>
-                <h2 className="font-display mt-2 text-3xl text-cream md:text-4xl">
-                  Where and when should we create?
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm text-fog md:text-base">
-                  Your package already sets the starting budget. These details help us identify
-                  travel, studio, access, or scheduling needs before we quote anything additional.
-                </p>
-              </div>
-
-              {selectedPackage && (
-                <BookingScopeSummary pkg={selectedPackage} onChange={() => setStep(1)} />
-              )}
+            <StepFrame title="Where and when?" intro={"A rough answer is fine. It tells us about travel, studio time and scheduling before we quote."} pkg={selectedPackage} onChange={() => setStep(1)}>
 
               <FormField label="City or location (optional)" name="location">
                 <TextInput
@@ -515,10 +490,10 @@ export function BookingForm({
                         aria-checked={selected}
                         onClick={() => update("sessionSetting", setting)}
                         className={cn(
-                          "min-h-12 border px-4 py-3 text-left text-sm transition-colors",
+                          "min-h-14 border px-5 py-3 text-left transition-colors",
                           selected
-                            ? "border-accent bg-accent/10 text-cream"
-                            : "border-stone/35 text-fog hover:border-cream/30"
+                            ? "border-cream bg-cream text-ink"
+                            : "border-stone hover:border-cream"
                         )}
                       >
                         {setting}
@@ -572,25 +547,15 @@ export function BookingForm({
                 />
               </FormField>
 
-              <p className="border-l border-accent/40 pl-4 text-sm leading-relaxed text-fog">
-                No payment is collected here. If your request adds cost, the amount and reason
-                appear in writing before you decide whether to book.
+              <p className="leading-relaxed">
+                You don&rsquo;t pay anything here. If your request adds cost, you see the amount and the reason in
+                writing before you decide.
               </p>
-            </section>
+            </StepFrame>
           )}
 
           {step === 3 && (
-            <section className="space-y-6">
-              <div>
-                <p className="label-caps text-accent">Step 3 · Optional</p>
-                <h2 className="font-display mt-2 text-3xl text-cream md:text-4xl">
-                  Share a spark of vision
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm text-fog md:text-base">
-                  Skip anything you don&apos;t have yet. We refine creative direction after your inquiry.
-                </p>
-              </div>
-
+            <StepFrame title="Tell us the idea." intro={"Skip anything you don’t have yet. We work out the direction together."} pkg={selectedPackage} onChange={() => setStep(1)}>
               <FormField
                 label="What should people feel when they see this work?"
                 error={errors.feelingPrompt}
@@ -629,21 +594,11 @@ export function BookingForm({
                   />
                 </FormField>
               </div>
-            </section>
+            </StepFrame>
           )}
 
           {step === 4 && (
-            <section className="space-y-6">
-              <div>
-                <p className="label-caps text-accent">Step 4</p>
-                <h2 className="font-display mt-2 text-3xl text-cream md:text-4xl">
-                  How do we reach you?
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm text-fog md:text-base">
-                  Expect a personal reply {responseTime} with next steps.
-                </p>
-              </div>
-
+            <StepFrame title="How do we reach you?" intro={`You get a personal reply ${lowerFirst(responseTime)}.`} pkg={selectedPackage} onChange={() => setStep(1)}>
               <div className="grid gap-5 md:grid-cols-2">
                 <FormField label="Full name" error={errors.fullName} name="fullName" required>
                   <TextInput
@@ -688,7 +643,7 @@ export function BookingForm({
               <FormField label="How did you find ÉLEVÉ? (optional)" error={errors.referralSource} name="referralSource">
                 <select
                   id="referralSource"
-                  className="min-h-12 w-full border border-stone/40 bg-ink px-4 text-sm text-cream"
+                  className="min-h-12"
                   value={data.referralSource}
                   onChange={(e) => update("referralSource", e.target.value)}
                 >
@@ -709,10 +664,10 @@ export function BookingForm({
                 label={
                   <>
                     I agree to the{" "}
-                    <Link href="/booking-terms" className="text-accent link-underline">
+                    <Link href="/booking-terms" className="underline underline-offset-4">
                       booking terms
                     </Link>
-                    . This submits an inquiry only — no payment.
+                    . Sending this is free and books nothing yet.
                   </>
                 }
               />
@@ -725,43 +680,39 @@ export function BookingForm({
                 onTurnstileVerify={spam.setTurnstileToken}
                 onTurnstileExpire={() => spam.setTurnstileToken("")}
               />
-
-              {selectedPackage && (
-                <BookingScopeSummary pkg={selectedPackage} heading="Review before submitting" />
-              )}
-            </section>
+            </StepFrame>
           )}
         </motion.div>
       </AnimatePresence>
 
       {formError && (
-        <p className="mt-6 text-sm text-red-300" role="alert">
+        <p className="field-error mt-8 text-lg" role="alert">
           {formError}
         </p>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-stone/30 bg-ink/95 backdrop-blur-md md:static md:mt-10 md:border-0 md:bg-transparent md:backdrop-blur-none">
-        <div className="container-wide flex max-w-6xl items-center justify-between gap-3 px-5 py-3 md:px-0 md:py-0">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-cream bg-ink md:static md:mt-16">
+        <div className="flex items-center justify-between gap-3 px-5 py-3 md:px-0 md:pt-8 md:pb-0">
           <button
             type="button"
             onClick={goBack}
             disabled={step === 1}
-            className="min-h-11 px-4 text-xs tracking-[0.15em] text-fog uppercase disabled:opacity-30"
+            className="min-h-12 pr-4 underline underline-offset-4 disabled:invisible"
           >
             Back
           </button>
           {step < BOOKING_STEPS.length ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-6">
               {selectedPackage && (
-                <span className="hidden text-right text-xs text-fog sm:block">
+                <span className="hidden text-right text-sm sm:block">
                   {selectedPackage.name}<br />
-                  <span className="text-cream">{formatPackageRate(selectedPackage)}</span>
+                  {formatPackageRate(selectedPackage)}
                 </span>
               )}
               <button
                 type="button"
                 onClick={goNext}
-                className="min-h-12 bg-cream px-6 text-xs tracking-[0.15em] text-ink uppercase sm:px-8"
+                className="min-h-14 bg-cream px-8 text-ink hover:bg-cream-dim md:px-10"
               >
                 {step === 3 ? "Review inquiry" : step === 1 ? "Plan this package" : "Continue"}
               </button>
@@ -771,7 +722,7 @@ export function BookingForm({
               type="button"
               loading={loading}
               onClick={handleSubmit}
-              className="min-h-12"
+              className="min-h-14 w-auto! px-8 text-base! tracking-normal! normal-case!"
             >
               Submit inquiry
             </SubmitButton>
@@ -779,5 +730,44 @@ export function BookingForm({
         </div>
       </div>
     </div>
+  );
+}
+
+function lowerFirst(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** Steps 2 to 4: the question and the chosen package on the left, the fields on the right. */
+function StepFrame({
+  title,
+  intro,
+  pkg,
+  onChange,
+  children,
+}: {
+  title: string;
+  intro: string;
+  pkg?: BookingPackage;
+  onChange: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-12 lg:grid-cols-12">
+      <div className="lg:col-span-5">
+        <h2 className="display-lg">{title}</h2>
+        <p className="mt-6 max-w-md text-lg leading-relaxed">{intro}</p>
+        {pkg ? (
+          <div className="mt-12 hidden max-w-md lg:block">
+            <BookingScopeSummary pkg={pkg} onChange={onChange} />
+          </div>
+        ) : null}
+      </div>
+      <div className="space-y-8 lg:col-span-6 lg:col-start-7">{children}</div>
+      {pkg ? (
+        <div className="lg:hidden">
+          <BookingScopeSummary pkg={pkg} onChange={onChange} />
+        </div>
+      ) : null}
+    </section>
   );
 }

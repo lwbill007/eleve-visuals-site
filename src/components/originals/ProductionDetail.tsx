@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { isCastingOpen, type LibraryItem, type Production } from "@/lib/productions";
 import { toVideoEmbed } from "@/lib/video-embed";
 
-function Player({ url, title }: { url: string; title: string }) {
+export function Player({ url, title }: { url: string; title: string }) {
   const embed = toVideoEmbed(url);
   return (
     <figure>

@@ -14,7 +14,6 @@ import { CREATIVE_TYPES, isCreativeStatus, isCreativeType } from "@/lib/creative
 import { notifyApplicationStatusChange } from "@/lib/application-notifications";
 import { maybeAutoCloseVolumeAfterAccept } from "@/lib/session-application-server";
 import { parseApplicationSettings } from "@/lib/session-application";
-import { invalidateIntelligenceCaches } from "@/lib/ai/cognitive/cache";
 import {
   bookingLeadDaysRemaining,
   bookingLeadExpiresAt,
@@ -244,7 +243,6 @@ export async function PATCH(request: Request) {
     }
 
     await prisma.submission.update({ where: { id }, data });
-    void invalidateIntelligenceCaches().catch(() => {});
 
     let emailSent: boolean | null = null;
     if (typeof data.status === "string" && existing.type === "session" && isApplicationStatus(data.status)) {

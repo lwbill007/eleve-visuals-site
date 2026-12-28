@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AdminPageHeader } from "@/components/admin/os/AdminOSComponents";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   AdminField,
@@ -53,6 +54,7 @@ export default function AdminBookingPage() {
 
   return (
     <AdminShell title="Booking">
+      <AdminPageHeader title="Booking form" description="Choices and wording on the inquiry form." />
       <p className="mb-8 text-sm text-fog">
         Configure the inquiry form and messaging. View submissions in{" "}
         <Link href="/admin/submissions?type=booking" className="text-accent">
@@ -85,8 +87,7 @@ export default function AdminBookingPage() {
             <div>
               <p className="text-sm text-cream">Budget ranges</p>
               <p className="mt-1 text-xs leading-relaxed text-muted">
-                Derived from the approved pricing catalog so Book, CRM qualification, and public
-                prices cannot drift.
+                These come from your package prices, so they always match the site.
               </p>
               <p className="mt-3 text-sm text-fog">{bookingOptions.budgetRanges.join(" · ")}</p>
             </div>

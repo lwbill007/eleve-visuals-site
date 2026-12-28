@@ -9,11 +9,9 @@ import {
   WorkspaceChrome,
   WorkspaceLoading,
 } from "@/components/admin/os/WorkspaceFrame";
-import { OsCapabilityGrid, type OsCapability } from "@/components/admin/os/OsCapabilityGrid";
 import { adminFetch } from "@/lib/admin-fetch";
 import { saveAdminContent } from "@/lib/admin-save";
 import { DEFAULT_NOTIFICATION_SETTINGS } from "@/lib/defaults";
-import { METRIC_OWNERS } from "@/lib/ai/platform/metric-owners";
 import {
   getExistingSubscription,
   isPushSupported,
@@ -28,25 +26,6 @@ import type {
   WebhookConfig,
   WebhookType,
 } from "@/lib/types";
-
-const NOTIFICATIONS_RELATED = [
-  { label: "Automation Center", href: "/admin/automations", desc: "What is running?" },
-  { label: "Executive QA", href: "/admin/qa", desc: "What is broken?" },
-  { label: "Settings", href: "/admin/settings", desc: "Configuration" },
-  { label: "AI Operations", href: "/admin/ai-operations", desc: "Trust signals" },
-];
-
-interface AIAlert {
-  id: string;
-  type: string;
-  severity: "high" | "medium" | "low" | string;
-  title: string;
-  detail: string;
-  href: string;
-  metric: string;
-  read: boolean;
-  createdAt: string;
-}
 
 interface ProviderStatus {
   email: { provider: string; configured: boolean };
@@ -164,7 +143,7 @@ function Toggle({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className="flex w-full items-start justify-between gap-4 rounded border border-stone/40 bg-charcoal/40 p-4 text-left transition-colors hover:border-stone/70"
+      className="flex w-full items-start justify-between gap-4 border border-stone/40 bg-charcoal/40 p-4 text-left transition-colors hover:border-stone/70"
     >
       <span>
         <span className="block text-sm text-cream">{label}</span>
@@ -188,7 +167,7 @@ function Toggle({
 function MetricCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="border border-stone/30 p-4">
-      <p className="text-xs text-muted uppercase">{label}</p>
+      <p className="text-xs text-muted ">{label}</p>
       <p className="mt-2 font-display text-3xl text-cream">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
@@ -206,7 +185,6 @@ export default function AdminNotificationsPage() {
   );
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [history, setHistory] = useState<NotificationLogDTO[]>([]);
-  const [alerts, setAlerts] = useState<AIAlert[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showArchived, setShowArchived] = useState(false);
   const [search, setSearch] = useState("");
@@ -256,18 +234,14 @@ export default function AdminNotificationsPage() {
   }, [showArchived, channelFilter, statusFilter, search]);
 
   const loadAnalytics = useCallback(async () => {
-    const [a, h, act, ai] = await Promise.all([
+    const [a, h, act] = await Promise.all([
       adminFetch("/api/admin/notifications/analytics").then((r) => (r.ok ? r.json() : null)),
       adminFetch("/api/admin/notifications/health").then((r) => (r.ok ? r.json() : null)),
       adminFetch("/api/admin/notifications/activity").then((r) => (r.ok ? r.json() : null)),
-      adminFetch("/api/admin/ai/notifications").then((r) => (r.ok ? r.json() : null)),
     ]);
     if (a) setAnalytics(a);
     if (h) setHealth(h);
     if (act) setActivity(act.activity);
-    if (ai?.notifications && Array.isArray(ai.notifications)) {
-      setAlerts(ai.notifications as AIAlert[]);
-    }
   }, []);
 
   useEffect(() => {
@@ -410,80 +384,18 @@ export default function AdminNotificationsPage() {
     setSettings({ ...settings, webhooks });
   }
 
-  async function dismissAlert(id: string) {
-    const res = await adminFetch(`/api/admin/ai/notifications/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "dismiss" }),
-    });
-    if (res.ok) {
-      setAlerts((prev) => prev.filter((a) => a.id !== id));
-      toast("Alert dismissed.");
-    }
-  }
-
-  const actionableAlerts = alerts.filter(
-    (a) => a.severity === "high" || a.severity === "medium" || a.severity === "critical"
-  );
-  const alertsBySeverity = {
-    high: actionableAlerts.filter((a) => a.severity === "high" || a.severity === "critical"),
-    medium: actionableAlerts.filter((a) => a.severity === "medium"),
-  };
   const failedDeliveries = history.filter((h) => h.status === "failed" && !h.archived);
-
-  const channelCapabilities: OsCapability[] = [
-    {
-      id: "actionable",
-      label: "Actionable alerts",
-      status: actionableAlerts.length > 0 || failedDeliveries.length > 0 ? "live" : "partial",
-      summary:
-        actionableAlerts.length + failedDeliveries.length > 0
-          ? `${actionableAlerts.length} AI alerts · ${failedDeliveries.length} failed deliveries.`
-          : "No high/medium alerts or failed deliveries right now.",
-    },
-    {
-      id: "email",
-      label: "Email delivery",
-      status: status?.email.configured ? "live" : "planned",
-      summary: status?.email.configured
-        ? `Provider ${status.email.provider} configured.`
-        : "Email provider not configured.",
-    },
-    {
-      id: "severity-rollup",
-      label: "Severity grouping",
-      status: "live",
-      summary: "High/medium actionable alerts grouped above. Low informational noise is hidden.",
-    },
-    {
-      id: "sla",
-      label: "Alert SLA",
-      status: "planned",
-      summary: "Response-time SLAs are not enforced here.",
-      missing: {
-        label: "Alert SLA",
-        reason: "No severity→SLA policy or escalation timers",
-        required: ["SLA policy per severity", "Escalation job", "Owner assignment"],
-        confidence: 0,
-        unlockAfter: "Unlock after notification SLA policy ships",
-        owner: METRIC_OWNERS.settings,
-        unlockHref: "/admin/settings",
-      },
-    },
-  ];
 
   return (
     <AdminShell title="Notifications">
       <WorkspaceChrome
-        eyebrow="Trust · What needs attention now?"
         title="Notifications"
-        description="Only actionable alerts — grouped by severity. Low informational noise stays out of the inbox. Channel delivery settings remain below."
+        description="How you hear about new messages, bookings and applications."
         onRefresh={() => {
           void loadHistory();
           void loadAnalytics();
         }}
         refreshing={loading}
-        related={NOTIFICATIONS_RELATED}
       >
       {loading ? (
         <WorkspaceLoading rows={5} />
@@ -491,7 +403,7 @@ export default function AdminNotificationsPage() {
       <>
       <div
         role="group"
-        aria-label="Notification workspace"
+        aria-label="Notifications view"
         className="mb-8 flex gap-1 overflow-x-auto border-b border-stone/25"
       >
         {(["inbox", "delivery", "configuration"] as const).map((view) => (
@@ -500,13 +412,13 @@ export default function AdminNotificationsPage() {
             type="button"
             aria-pressed={activeView === view}
             onClick={() => setActiveView(view)}
-            className={`min-h-11 shrink-0 border-b-2 px-4 text-xs tracking-[0.12em] uppercase ${
+            className={`min-h-11 shrink-0 border-b-2 px-4 text-xs ${
               activeView === view
                 ? "border-accent text-accent"
                 : "border-transparent text-muted hover:text-cream"
             }`}
           >
-            {view}
+            {{ inbox: "Problems", delivery: "How it’s working", configuration: "Settings" }[view]}
           </button>
         ))}
       </div>
@@ -514,16 +426,16 @@ export default function AdminNotificationsPage() {
       <>
       <section className="mb-10 space-y-6">
         <div>
-          <h2 className="font-display text-xl text-cream">Actionable alerts</h2>
+          <h2 className="font-display text-xl text-cream">Problems</h2>
           <p className="mt-1 text-sm text-fog">
-            High and medium only. Low/positive signals are filtered out.
+            Alerts that could not be delivered to you.
           </p>
         </div>
 
         {failedDeliveries.length > 0 && (
-          <div className="rounded-xl border border-red-500/35 bg-red-500/5 p-4">
-            <p className="text-[0.55rem] tracking-[0.14em] text-red-300 uppercase">
-              Critical · Failed delivery
+          <div className=" border border-red-500/35 bg-red-500/5 p-4">
+            <p className="text-xs text-red-300 ">
+              Not delivered
             </p>
             <ul className="mt-3 space-y-2">
               {failedDeliveries.slice(0, 8).map((row) => (
@@ -545,61 +457,9 @@ export default function AdminNotificationsPage() {
           </div>
         )}
 
-        {(["high", "medium"] as const).map((sev) => {
-          const items = alertsBySeverity[sev];
-          if (items.length === 0) return null;
-          return (
-            <div key={sev}>
-              <p
-                className={`mb-3 text-[0.55rem] tracking-[0.14em] uppercase ${
-                  sev === "high" ? "text-amber-300" : "text-fog"
-                }`}
-              >
-                {sev} · {items.length}
-              </p>
-              <ul className="space-y-3">
-                {items.map((alert) => (
-                  <li
-                    key={alert.id}
-                    className={`rounded-xl border p-4 ${
-                      sev === "high"
-                        ? "border-amber-500/30 bg-amber-500/5"
-                        : "border-stone/25 bg-charcoal/20"
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="font-display text-lg text-cream">{alert.title}</p>
-                        <p className="mt-1 text-sm text-fog">{alert.detail}</p>
-                        {alert.metric && (
-                          <p className="mt-2 text-[0.65rem] text-muted">{alert.metric}</p>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-2 text-xs">
-                        {alert.href && (
-                          <a href={alert.href} className="text-accent hover:underline">
-                            Open →
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => void dismissAlert(alert.id)}
-                          className="text-fog hover:text-cream"
-                        >
-                          Dismiss
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-
-        {actionableAlerts.length === 0 && failedDeliveries.length === 0 && (
-          <p className="rounded border border-stone/30 bg-charcoal/30 px-4 py-6 text-center text-sm text-muted">
-            Nothing actionable right now — high/medium alerts and failed deliveries will appear here.
+        {failedDeliveries.length === 0 && (
+          <p className=" border border-stone/30 bg-charcoal/30 px-4 py-6 text-center text-sm text-muted">
+            Every alert got through.
           </p>
         )}
       </section>
@@ -609,7 +469,7 @@ export default function AdminNotificationsPage() {
       {activeView === "delivery" && analytics ? (
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <MetricCard
-            label="Submissions"
+            label="Forms received today"
             value={String(analytics.submissions.today)}
             hint={`${analytics.submissions.week} this week · ${analytics.submissions.month} this month`}
           />
@@ -617,7 +477,7 @@ export default function AdminNotificationsPage() {
             label="Delivery success"
             value={
               analytics.delivery.successRate == null
-                ? "Not observed"
+                ? "No data"
                 : `${analytics.delivery.successRate}%`
             }
             hint={
@@ -633,17 +493,17 @@ export default function AdminNotificationsPage() {
           />
           <MetricCard
             label="Avg time to read"
-            value={analytics.avgReadMs == null ? "Not observed" : formatDuration(analytics.avgReadMs)}
+            value={analytics.avgReadMs == null ? "No data" : formatDuration(analytics.avgReadMs)}
             hint={`${analytics.readCount} submissions read (30d)`}
           />
         </div>
       ) : null}
 
       {activeView === "delivery" && health ? (
-        <div className="mb-8 rounded border border-stone/30 p-4">
+        <div className="mb-8 border border-stone/30 p-4">
           <div className="mb-3 flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${HEALTH_DOT[health.overall]}`} />
-            <h2 className="text-xs tracking-[0.2em] text-muted uppercase">System health</h2>
+            <h2 className="text-xs text-muted ">Is everything connected?</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {health.components.map((c) => (
@@ -659,7 +519,7 @@ export default function AdminNotificationsPage() {
 
       <div className="space-y-8">
         <section className={activeView === "configuration" ? "space-y-4" : "hidden"}>
-          <h2 className="text-xs tracking-[0.2em] text-muted uppercase">Channels</h2>
+          <h2 className="text-xs text-muted ">Channels</h2>
 
           <Toggle
             label="Email notifications"
@@ -668,7 +528,7 @@ export default function AdminNotificationsPage() {
             onChange={(v) => setSettings({ ...settings, emailEnabled: v })}
           />
           {status && !status.email.configured && (
-            <p className="rounded border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            <p className=" border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
               Email provider ({status.email.provider}) is not configured. Set{" "}
               <code className="text-amber-100">RESEND_API_KEY</code> and{" "}
               <code className="text-amber-100">EMAIL_FROM</code>.
@@ -682,7 +542,7 @@ export default function AdminNotificationsPage() {
             onChange={(v) => setSettings({ ...settings, smsEnabled: v })}
           />
           {status && !status.sms.configured && (
-            <p className="rounded border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            <p className=" border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
               SMS provider ({status.sms.provider}) is not configured. Set{" "}
               <code className="text-amber-100">TWILIO_ACCOUNT_SID</code>,{" "}
               <code className="text-amber-100">TWILIO_AUTH_TOKEN</code>, and{" "}
@@ -697,7 +557,7 @@ export default function AdminNotificationsPage() {
             onChange={(v) => setSettings({ ...settings, pushEnabled: v })}
           />
           {status && !status.push.configured && (
-            <p className="rounded border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+            <p className=" border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
               Push is not configured. Set{" "}
               <code className="text-amber-100">VAPID_PUBLIC_KEY</code>,{" "}
               <code className="text-amber-100">VAPID_PRIVATE_KEY</code>, and{" "}
@@ -705,7 +565,7 @@ export default function AdminNotificationsPage() {
               <code className="text-amber-100">npx web-push generate-vapid-keys</code>.
             </p>
           )}
-          <div className="flex flex-col gap-2 rounded border border-stone/40 bg-charcoal/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 border border-stone/40 bg-charcoal/40 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm text-cream">
               This device
               <span className="ml-2 text-xs text-muted">
@@ -770,7 +630,7 @@ export default function AdminNotificationsPage() {
         </section>
 
         <section className={activeView === "configuration" ? "space-y-3" : "hidden"}>
-          <h2 className="text-xs tracking-[0.2em] text-muted uppercase">Webhooks</h2>
+          <h2 className="text-xs text-muted ">Webhooks</h2>
           {settings.webhooks.length === 0 && (
             <p className="text-xs text-muted">
               No webhooks yet. Add a Discord or Slack incoming webhook URL, or a generic endpoint.
@@ -779,12 +639,12 @@ export default function AdminNotificationsPage() {
           {settings.webhooks.map((webhook, index) => (
             <div
               key={index}
-              className="flex flex-col gap-2 rounded border border-stone/40 bg-charcoal/30 p-3 sm:flex-row sm:items-center"
+              className="flex flex-col gap-2 border border-stone/40 bg-charcoal/30 p-3 sm:flex-row sm:items-center"
             >
               <select
                 value={webhook.type}
                 onChange={(e) => updateWebhook(index, { type: e.target.value as WebhookType })}
-                className="border border-stone/50 bg-charcoal px-2 py-2 text-xs text-cream uppercase sm:w-32"
+                className="border border-stone/50 bg-charcoal px-2 py-2 text-xs text-cream sm:w-32"
                 aria-label="Webhook type"
               >
                 {WEBHOOK_TYPES.map((t) => (
@@ -836,7 +696,7 @@ export default function AdminNotificationsPage() {
         </section>
 
         <section className={activeView === "configuration" ? "space-y-4" : "hidden"}>
-          <h2 className="text-xs tracking-[0.2em] text-muted uppercase">Digest</h2>
+          <h2 className="text-xs text-muted ">Digest</h2>
           <div className="grid gap-6 sm:grid-cols-2">
             <AdminField
               label="Digest frequency"
@@ -864,7 +724,7 @@ export default function AdminNotificationsPage() {
         </section>
 
         <section className={activeView === "configuration" ? "space-y-4" : "hidden"}>
-          <h2 className="text-xs tracking-[0.2em] text-muted uppercase">Visitor experience</h2>
+          <h2 className="text-xs text-muted ">Visitor experience</h2>
           <Toggle
             label="Send confirmation email to visitor"
             hint="Sends a friendly receipt to the person who submitted the form."
@@ -874,7 +734,7 @@ export default function AdminNotificationsPage() {
         </section>
 
         <section className={activeView === "configuration" ? "space-y-4" : "hidden"}>
-          <h2 className="text-xs tracking-[0.2em] text-muted uppercase">Test delivery</h2>
+          <h2 className="text-xs text-muted ">Test delivery</h2>
           <div className="flex flex-wrap gap-3">
             {(["email", "sms", "push", "webhook"] as const).map((channel) => (
               <button
@@ -895,7 +755,7 @@ export default function AdminNotificationsPage() {
 
         <section className={activeView === "delivery" ? "space-y-4" : "hidden"}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xs tracking-[0.2em] text-muted uppercase">
+            <h2 className="text-xs text-muted ">
               History{unreadCount > 0 ? ` · ${unreadCount} unread` : ""}
             </h2>
             <div className="flex items-center gap-4 text-xs">
@@ -964,13 +824,13 @@ export default function AdminNotificationsPage() {
           </div>
 
           {history.length === 0 ? (
-            <p className="rounded border border-stone/30 bg-charcoal/30 px-4 py-6 text-center text-sm text-muted">
+            <p className=" border border-stone/30 bg-charcoal/30 px-4 py-6 text-center text-sm text-muted">
               No notifications match your filters.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded border border-stone/30">
+            <div className="overflow-x-auto border border-stone/30">
               <table className="w-full min-w-[760px] text-left text-sm">
-                <thead className="border-b border-stone/30 text-xs tracking-wider text-muted uppercase">
+                <thead className="border-b border-stone/30 text-xs text-muted ">
                   <tr>
                     <th className="px-3 py-2 font-normal">When</th>
                     <th className="px-3 py-2 font-normal">Form</th>
@@ -993,25 +853,25 @@ export default function AdminNotificationsPage() {
                       </td>
                       <td className="px-3 py-2">
                         <span
-                          className={`inline-block rounded border px-2 py-0.5 text-[0.65rem] uppercase ${
+                          className={`inline-block border px-2 py-0.5 text-xs ${
                             FORM_BADGE[row.formType] || "border-stone/40 bg-stone/20 text-fog"
                           }`}
                         >
                           {FORM_TYPE_LABELS[row.formType] || row.formType}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-xs text-cream-dim uppercase">{row.channel}</td>
+                      <td className="px-3 py-2 text-xs text-cream-dim ">{row.channel}</td>
                       <td className="px-3 py-2 text-xs text-fog">
                         <span className="block max-w-[200px] truncate">{row.recipient || "—"}</span>
                         {row.error && (
-                          <span className="mt-1 block max-w-[240px] text-[0.7rem] text-red-300">
+                          <span className="mt-1 block max-w-[240px] text-xs text-red-300">
                             {row.error}
                           </span>
                         )}
                       </td>
                       <td className="px-3 py-2">
                         <span
-                          className={`inline-block rounded px-2 py-0.5 text-[0.7rem] ${
+                          className={`inline-block px-2 py-0.5 text-xs ${
                             STATUS_STYLES[row.status] || "bg-stone/30 text-fog"
                           }`}
                         >
@@ -1061,37 +921,30 @@ export default function AdminNotificationsPage() {
         </section>
 
         <section className={activeView === "delivery" ? "space-y-4" : "hidden"}>
-          <h2 className="text-xs tracking-[0.2em] text-muted uppercase">Activity log</h2>
+          <h2 className="text-xs text-muted ">Activity log</h2>
           {activity.length === 0 ? (
-            <p className="rounded border border-stone/30 bg-charcoal/30 px-4 py-6 text-center text-sm text-muted">
+            <p className=" border border-stone/30 bg-charcoal/30 px-4 py-6 text-center text-sm text-muted">
               No admin activity recorded yet.
             </p>
           ) : (
-            <ul className="divide-y divide-stone/20 rounded border border-stone/30">
+            <ul className="divide-y divide-stone/20 border border-stone/30">
               {activity.map((entry) => (
                 <li key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
                   <span className="text-xs text-fog">
                     <TimeStamp iso={entry.createdAt} />
                   </span>
-                  <span className="rounded bg-stone/20 px-2 py-0.5 text-[0.65rem] text-cream-dim">
+                  <span className=" bg-stone/20 px-2 py-0.5 text-xs text-cream-dim">
                     {entry.actor}
                   </span>
                   <span className="text-sm text-cream">{entry.action}</span>
                   {entry.details && <span className="text-xs text-muted">— {entry.details}</span>}
-                  {entry.ip && <span className="ml-auto text-[0.7rem] text-muted">{entry.ip}</span>}
+                  {entry.ip && <span className="ml-auto text-xs text-muted">{entry.ip}</span>}
                 </li>
               ))}
             </ul>
           )}
         </section>
       </div>
-
-      <OsCapabilityGrid
-        title="Notification capabilities"
-        subtitle="Measured channel status and explicitly unavailable alert SLAs."
-        capabilities={channelCapabilities}
-        className="mt-10"
-      />
 
       {activeView === "configuration" ? (
       <SaveBar

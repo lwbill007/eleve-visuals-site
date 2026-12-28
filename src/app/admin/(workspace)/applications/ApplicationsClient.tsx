@@ -13,7 +13,6 @@ import {
   WorkspaceLoading,
   WorkspaceToolbar,
 } from "@/components/admin/os/WorkspaceFrame";
-import { osEyebrow } from "@/lib/ai/platform/os-systems";
 import {
   APPLICATION_STATUSES,
   APPLICATION_STATUS_LABELS,
@@ -23,7 +22,6 @@ import {
   type SessionVolumeDTO,
 } from "@/lib/types";
 import { formatApplicationId } from "@/lib/session-application";
-import { ApplicationRankingPanel } from "@/components/admin/ai/ApplicationRankingPanel";
 import { cn } from "@/lib/utils";
 
 interface ApplicationRow {
@@ -170,7 +168,7 @@ export default function ApplicationsClient() {
             payload.emailSent === true
               ? "Accepted — status email sent."
               : payload.emailSent === false
-                ? "Accepted — email failed (check Resend / EMAIL_FROM)."
+                ? "Accepted — email failed (the applicant was not emailed)."
                 : "Accepted — no status email for this change."
           );
         } else {
@@ -247,17 +245,10 @@ export default function ApplicationsClient() {
   return (
     <AdminShell title="Session Applications">
       <WorkspaceChrome
-        eyebrow={osEyebrow("create", "Who should we cast?")}
-        title="Applications"
-        description="Explainable casting decisions — review, accept, waitlist. Prefer Applications Intelligence for scored ranking."
+        title="Sessions applications"
+        description="People who applied to be in a volume."
         onRefresh={() => void load()}
         refreshing={loading}
-        related={[
-          { label: "Sessions", href: "/admin/sessions-hub", desc: "How do we produce the shoot?" },
-          { label: "Volumes", href: "/admin/sessions", desc: "How is this Volume performing?" },
-          { label: "Email", href: "/admin/email", desc: "What should we send?" },
-          { label: "Portfolio", href: "/admin/portfolio", desc: "Which work drives business?" },
-        ]}
       >
       {needsDecision > 0 && !statusFilter && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-accent/40 bg-charcoal/40 px-4 py-3">
@@ -270,7 +261,7 @@ export default function ApplicationsClient() {
           <button
             type="button"
             onClick={() => setStatusFilter("pending_review")}
-            className="inline-flex min-h-9 items-center border border-accent/50 px-3 py-1.5 text-xs text-accent uppercase"
+            className="inline-flex min-h-9 items-center border border-accent/50 px-3 py-1.5 text-xs text-accent "
           >
             Review pending
           </button>
@@ -280,19 +271,19 @@ export default function ApplicationsClient() {
       {stats && (
         <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="border border-stone/30 p-4">
-            <p className="text-xs text-muted uppercase">Total applications</p>
+            <p className="text-xs text-muted ">Total applications</p>
             <p className="mt-2 font-display text-3xl text-cream">{stats.totalApplications}</p>
           </div>
           <div className="border border-stone/30 p-4">
-            <p className="text-xs text-muted uppercase">Acceptance rate</p>
+            <p className="text-xs text-muted ">Acceptance rate</p>
             <p className="mt-2 font-display text-3xl text-cream">{stats.acceptanceRate}%</p>
           </div>
           <div className="border border-stone/30 p-4">
-            <p className="text-xs text-muted uppercase">Waitlisted</p>
+            <p className="text-xs text-muted ">Waitlisted</p>
             <p className="mt-2 font-display text-3xl text-cream">{stats.waitlistCount}</p>
           </div>
           <div className="border border-stone/30 p-4">
-            <p className="text-xs text-muted uppercase">Remaining spots</p>
+            <p className="text-xs text-muted ">Remaining spots</p>
             <p className="mt-2 font-display text-3xl text-cream">
               {stats.remainingSpots ?? "—"}
             </p>
@@ -302,7 +293,7 @@ export default function ApplicationsClient() {
 
       {stats && stats.dailyTrend.length > 0 && (
         <div className="mb-8 border border-stone/30 p-4">
-          <p className="mb-4 text-xs text-muted uppercase">Daily applications (14 days)</p>
+          <p className="mb-4 text-xs text-muted ">Daily applications (14 days)</p>
           <div className="flex h-24 items-end gap-1">
             {stats.dailyTrend.map((d) => (
               <div key={d.date} className="flex flex-1 flex-col items-center gap-1">
@@ -311,14 +302,12 @@ export default function ApplicationsClient() {
                   style={{ height: `${Math.max((d.count / maxTrend) * 100, 4)}%` }}
                   title={`${d.date}: ${d.count}`}
                 />
-                <span className="text-[0.55rem] text-muted">{d.date.slice(5)}</span>
+                <span className="text-xs text-muted">{d.date.slice(5)}</span>
               </div>
             ))}
           </div>
         </div>
       )}
-
-      <ApplicationRankingPanel volumeId={volumeFilter || undefined} />
 
       <WorkspaceToolbar
         search={search}
@@ -328,7 +317,7 @@ export default function ApplicationsClient() {
         <select
           value={volumeFilter}
           onChange={(e) => setVolumeFilter(e.target.value)}
-          className="w-full rounded-lg border border-stone/50 bg-charcoal px-3 py-2.5 text-sm text-cream sm:w-auto"
+          className="w-full border border-stone/50 bg-charcoal px-3 py-2.5 text-sm text-cream sm:w-auto"
         >
           <option value="">All sessions</option>
           {volumes.map((v) => (
@@ -341,7 +330,7 @@ export default function ApplicationsClient() {
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="w-full rounded-lg border border-stone/50 bg-charcoal px-3 py-2.5 text-sm text-cream sm:w-auto"
+          className="w-full border border-stone/50 bg-charcoal px-3 py-2.5 text-sm text-cream sm:w-auto"
         >
           <option value="">All roles</option>
           {SESSION_APPLICATION_ROLES.map((r) => (
@@ -353,7 +342,7 @@ export default function ApplicationsClient() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="w-full rounded-lg border border-stone/50 bg-charcoal px-3 py-2.5 text-sm text-cream sm:w-auto"
+          className="w-full border border-stone/50 bg-charcoal px-3 py-2.5 text-sm text-cream sm:w-auto"
         >
           <option value="">All statuses</option>
           {APPLICATION_STATUSES.map((s) => (
@@ -365,7 +354,7 @@ export default function ApplicationsClient() {
         <button
           type="button"
           onClick={exportCsv}
-          className="w-full rounded-lg border border-stone/50 px-3 py-2.5 text-xs text-fog uppercase sm:w-auto"
+          className="w-full border border-stone/50 px-3 py-2.5 text-xs text-fog sm:w-auto"
         >
           Export CSV
         </button>
@@ -379,7 +368,7 @@ export default function ApplicationsClient() {
               key={s}
               type="button"
               onClick={() => void bulkStatus(s)}
-              className="inline-flex min-h-9 items-center border border-stone/50 px-3 py-1.5 text-xs text-fog uppercase hover:text-cream"
+              className="inline-flex min-h-9 items-center border border-stone/50 px-3 py-1.5 text-xs text-fog hover:text-cream"
             >
               Mark {APPLICATION_STATUS_LABELS[s]}
             </button>
@@ -437,7 +426,7 @@ export default function ApplicationsClient() {
                       className="mt-1.5"
                       aria-label={`Select ${displayName}`}
                     />
-                    <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded bg-charcoal sm:w-20">
+                    <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden bg-charcoal sm:w-20">
                       {photo ? (
                         <Image src={photo} alt="" fill className="object-cover" sizes="80px" />
                       ) : (
@@ -454,7 +443,7 @@ export default function ApplicationsClient() {
                       <p className="font-medium break-words text-cream">{displayName}</p>
                       <span className="text-xs text-muted">#{formatApplicationId(item.id)}</span>
                       {item.returningContact && (
-                        <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[0.65rem] text-amber-300">
+                        <span className=" bg-amber-500/15 px-2 py-0.5 text-xs text-amber-300">
                           Returning{item.contactSubmissionCount ? ` ×${item.contactSubmissionCount}` : ""}
                         </span>
                       )}
@@ -469,7 +458,7 @@ export default function ApplicationsClient() {
                         {roles.map((r) => (
                           <span
                             key={r}
-                            className="rounded-full border border-stone/40 px-2.5 py-0.5 text-[0.65rem] tracking-wide text-fog uppercase"
+                            className="rounded-full border border-stone/40 px-2.5 py-0.5 text-xs text-fog "
                           >
                             {r}
                           </span>
@@ -510,7 +499,7 @@ export default function ApplicationsClient() {
                       <button
                         type="button"
                         onClick={() => void updateRow(item.id, { status: "accepted" })}
-                        className="inline-flex min-h-9 w-full items-center justify-center border border-accent/60 bg-accent/10 px-3 py-2 text-xs text-accent uppercase sm:max-w-xs xl:max-w-none"
+                        className="inline-flex min-h-9 w-full items-center justify-center border border-accent/60 bg-accent/10 px-3 py-2 text-xs text-accent sm:max-w-xs xl:max-w-none"
                       >
                         Accept + email
                       </button>
@@ -559,11 +548,11 @@ export default function ApplicationsClient() {
                 {expanded === item.id && (
                   <div className="mt-6 border-t border-stone/20 pt-4">
                     <dl className="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
-                      <div className="min-w-0"><dt className="text-xs text-muted uppercase">Email</dt><dd className="break-all text-cream">{asString(d.email)}</dd></div>
-                      <div className="min-w-0"><dt className="text-xs text-muted uppercase">Phone</dt><dd className="break-words text-cream">{asString(d.phone)}</dd></div>
-                      <div className="min-w-0"><dt className="text-xs text-muted uppercase">Instagram</dt><dd className="break-words text-cream">{asString(d.instagram)}</dd></div>
-                      <div className="min-w-0"><dt className="text-xs text-muted uppercase">City</dt><dd className="break-words text-cream">{asString(d.cityState)}</dd></div>
-                      <div className="sm:col-span-2"><dt className="text-xs text-muted uppercase">Portfolio</dt><dd className="break-all text-cream">{asString(d.portfolioLink) || asString(d.portfolioWebsite) || "—"}</dd></div>
+                      <div className="min-w-0"><dt className="text-xs text-muted ">Email</dt><dd className="break-all text-cream">{asString(d.email)}</dd></div>
+                      <div className="min-w-0"><dt className="text-xs text-muted ">Phone</dt><dd className="break-words text-cream">{asString(d.phone)}</dd></div>
+                      <div className="min-w-0"><dt className="text-xs text-muted ">Instagram</dt><dd className="break-words text-cream">{asString(d.instagram)}</dd></div>
+                      <div className="min-w-0"><dt className="text-xs text-muted ">City</dt><dd className="break-words text-cream">{asString(d.cityState)}</dd></div>
+                      <div className="sm:col-span-2"><dt className="text-xs text-muted ">Portfolio</dt><dd className="break-all text-cream">{asString(d.portfolioLink) || asString(d.portfolioWebsite) || "—"}</dd></div>
                     </dl>
                     <div className="mt-4 border-t border-stone/20 pt-3 text-xs text-muted">
                       <p>
@@ -592,12 +581,12 @@ export default function ApplicationsClient() {
                     {Array.isArray(d.questionAnswers) &&
                       (d.questionAnswers as { question: string; answer: string }[]).map((q) => (
                         <div key={q.question} className="mt-4">
-                          <p className="text-xs text-muted uppercase">{q.question}</p>
+                          <p className="text-xs text-muted ">{q.question}</p>
                           <p className="mt-1 whitespace-pre-wrap text-sm text-fog">{q.answer || "—"}</p>
                         </div>
                       ))}
                     <div className="mt-6">
-                      <label className="mb-2 block text-xs text-muted uppercase">Private notes</label>
+                      <label className="mb-2 block text-xs text-muted ">Private notes</label>
                       <textarea
                         value={noteDrafts[item.id] ?? ""}
                         onChange={(e) => setNoteDrafts({ ...noteDrafts, [item.id]: e.target.value })}
@@ -607,7 +596,7 @@ export default function ApplicationsClient() {
                       <button
                         type="button"
                         onClick={() => updateRow(item.id, { notes: noteDrafts[item.id] })}
-                        className="admin-touch-btn-compact mt-2 border border-stone/50 text-fog uppercase"
+                        className="admin-touch-btn-compact mt-2 border border-stone/50 text-fog "
                       >
                         Save notes
                       </button>

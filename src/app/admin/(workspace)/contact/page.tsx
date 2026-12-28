@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AdminPageHeader } from "@/components/admin/os/AdminOSComponents";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminField, AdminInput, AdminTextarea, SaveBar } from "@/components/admin/AdminForm";
 import { AdminPageSkeleton } from "@/components/admin/AdminPageSkeleton";
@@ -77,6 +78,7 @@ export default function AdminContactPage() {
 
   return (
     <AdminShell title="Contact Page">
+      <AdminPageHeader title="Contact page" description="Contact wording and message topics." />
       <p className="mb-6 text-sm text-fog">
         Email, phone, and business hours are managed in{" "}
         <Link href="/admin/settings" className="text-accent hover:underline">

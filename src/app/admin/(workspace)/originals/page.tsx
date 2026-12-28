@@ -6,6 +6,7 @@ import {
   AdminField, AdminInput, AdminSelect, AdminTextarea, GalleryUpload, ImageUpload, SaveBar,
 } from "@/components/admin/AdminForm";
 import { AdminPageSkeleton } from "@/components/admin/AdminPageSkeleton";
+import { AdminPageHeader } from "@/components/admin/os/AdminOSComponents";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import { adminFetch } from "@/lib/admin-fetch";
@@ -113,6 +114,7 @@ export default function AdminOriginalsPage() {
 
   return (
     <AdminShell title="ÉLEVÉ Originals">
+      <AdminPageHeader title="Productions" description="Films, editorials and documentaries, with their roles and credits." />
       <p className="mb-6 max-w-2xl text-sm text-fog">
         Productions appear on the site only when Published is on. Volumes of ÉLEVÉ Sessions show in the same library and are edited in{" "}
         <Link href="/admin/sessions" className="text-accent hover:underline">Volumes</Link>. Casting applications arrive in the{" "}

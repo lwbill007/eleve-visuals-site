@@ -30,7 +30,7 @@ export function SessionCountdown({ deadline }: { deadline: string }) {
 
   return (
     <p
-      className="text-xs tracking-[0.12em] text-accent uppercase"
+      className="text-accent"
       role="status"
       aria-live="polite"
     >

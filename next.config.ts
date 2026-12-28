@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
       { source: "/sessions", destination: "/originals/sessions", permanent: true },
       { source: "/sessions/cast/:slug", destination: "/talent/:slug", permanent: true },
       { source: "/sessions/:slug((?!apply$|experience$|cast$)[^/]+)", destination: "/originals/:slug", permanent: true },
+      // Admin pages removed in the simpler admin; saved bookmarks land on Home.
+      { source: "/admin/:old(briefing|opportunities|risks|leaks|workboard|marketing|website|reports|memory|research|timeline|bookings-ai|qa|automations|ai-operations|ai-health|content-hub|referrals|sponsorship|assistant|insights|intelligence)", destination: "/admin", permanent: false },
+      { source: "/admin/sessions-hub", destination: "/admin/sessions", permanent: false },
+      { source: "/admin/payments", destination: "/admin/financial", permanent: false },
+      { source: "/admin/forms", destination: "/admin/pages", permanent: false },
     ];
   },
   async headers() {

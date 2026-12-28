@@ -185,3 +185,16 @@ export function parseCastBody(body: Record<string, unknown>) {
 export function castDisplayName(member: Pick<CastMemberDTO, "fullName" | "stageName">): string {
   return member.stageName || member.fullName;
 }
+
+const profileUrl = (value: string, base: string) =>
+  value.startsWith("http") ? value : `${base}${value.replace(/^@/, "")}`;
+
+/** The public links a cast member has given us, ready to show. */
+export function castLinks(person: { instagram: string; tiktok: string; website: string; portfolioLink: string }) {
+  return [
+    { label: "Instagram", href: person.instagram && profileUrl(person.instagram, "https://instagram.com/") },
+    { label: "TikTok", href: person.tiktok && profileUrl(person.tiktok, "https://www.tiktok.com/@") },
+    { label: "Website", href: person.website && profileUrl(person.website, "https://") },
+    { label: "Portfolio", href: person.portfolioLink && profileUrl(person.portfolioLink, "https://") },
+  ].filter((link) => link.href);
+}

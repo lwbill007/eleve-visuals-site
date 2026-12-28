@@ -233,16 +233,6 @@ export async function POST(request: Request) {
           } as Record<string, unknown>,
         }),
         (async () => {
-          const { emitBusinessEvent } = await import("@/lib/ai/platform/business-events");
-          await emitBusinessEvent({
-            type: "application_received",
-            entityId: applicationId,
-            entityType: "submission",
-            payload: { volumeId, volumeSlug: volume.slug, email },
-            source: "session_form",
-          });
-        })(),
-        (async () => {
           if (!settings.notifyApplicantOnSubmission) return;
           const siteConfig = await getSiteConfig();
           const message = gate.waitlist

@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { WorkspaceChrome, WorkspaceEmpty, WorkspaceError } from "@/components/admin/os/WorkspaceFrame";
 import { adminJson } from "@/lib/admin-fetch";
-import { osEyebrow } from "@/lib/ai/platform/os-systems";
 import GalleryCreateDialog from "@/components/admin/galleries/GalleryCreateDialog";
 
 type GalleryRow = {
@@ -60,7 +59,6 @@ export default function GalleriesPage() {
   return (
     <AdminShell title="Galleries">
       <WorkspaceChrome
-        eyebrow={osEyebrow("create", "What did the client receive?")}
         title="Galleries"
         description="Private client delivery. Upload, set an access code, publish, and control what a client can download."
         onRefresh={load}
@@ -69,7 +67,7 @@ export default function GalleriesPage() {
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="border border-stone px-5 py-2.5 font-body text-[0.6rem] uppercase tracking-[0.28em] text-cream transition-colors hover:border-accent hover:text-accent"
+            className="border border-stone px-5 py-2.5 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent"
           >
             New gallery
           </button>
@@ -114,7 +112,7 @@ export default function GalleriesPage() {
                       <th
                         key={head}
                         scope="col"
-                        className="whitespace-nowrap px-3 py-3 font-body text-[0.58rem] uppercase tracking-[0.24em] text-muted"
+                        className="whitespace-nowrap px-3 py-3 font-body text-xs text-muted"
                       >
                         {head}
                       </th>
@@ -151,7 +149,7 @@ export default function GalleriesPage() {
                 ))}
               </tbody>
             </table>
-            <p className="mt-6 font-body text-[0.6rem] uppercase tracking-[0.24em] text-stone">
+            <p className="mt-6 font-body text-xs text-stone">
               {total} {total === 1 ? "gallery" : "galleries"}
             </p>
           </div>
@@ -179,7 +177,7 @@ function StatusPill({ status }: { status: string }) {
         ? "border-stone text-muted"
         : "border-stone/60 text-stone";
   return (
-    <span className={`border px-3 py-1 font-body text-[0.55rem] uppercase tracking-[0.24em] ${tone}`}>
+    <span className={`border px-3 py-1 font-body text-xs ${tone}`}>
       {status}
     </span>
   );

@@ -85,7 +85,7 @@ export function Footer({ siteConfig, navigation }: FooterProps) {
               <div className="mt-8 border-t border-stone/50 pt-5">
                 <p className="text-sm text-cream-dim">Have a project worth building around?</p>
                 <p className="mt-1 text-xs text-muted">
-                  Share your vision — we reply {siteConfig.responseTime || "within 1–2 business days"}.
+                  Share your vision — we reply {(siteConfig.responseTime || "within 1–2 business days").replace(/^W/, "w")}.
                 </p>
                 <Link
                   href="/book"

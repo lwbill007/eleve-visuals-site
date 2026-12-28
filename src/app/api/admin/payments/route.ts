@@ -3,7 +3,6 @@ import { z } from "zod";
 import { requireAdmin, requireMinimumRole } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { dollarsFromCents, getPaymentRevenueSummary, upsertPayment } from "@/lib/payments";
-import { getConnectorHealth } from "@/lib/ai/platform/connectors";
 import { guardMutatingAdminAi } from "@/lib/admin-request-guard";
 
 const manualPaymentSchema = z.object({
@@ -29,13 +28,12 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const limit = Math.min(Number(searchParams.get("limit") || 50), 200);
 
-  const [summary, rows, stripe] = await Promise.all([
+  const [summary, rows] = await Promise.all([
     getPaymentRevenueSummary(),
     prisma.payment.findMany({
       orderBy: { paidAt: "desc" },
       take: limit,
     }),
-    getConnectorHealth().then((connectors) => connectors.find((c) => c.id === "stripe")),
   ]);
 
   return NextResponse.json({
@@ -47,11 +45,7 @@ export async function GET(request: Request) {
       total: dollarsFromCents(summary.totalCents),
       pendingManual: dollarsFromCents(summary.pendingManualCents),
     },
-    stripe: {
-      health: stripe?.health ?? "disconnected",
-      connected: stripe?.connected ?? false,
-      missing: stripe?.missingPermissions ?? [],
-    },
+    stripe: { connected: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET) },
     payments: rows.map((p) => ({
       id: p.id,
       amount: dollarsFromCents(p.amountCents),

@@ -3,7 +3,6 @@ import { prisma } from "@/lib/db";
 import { normalizeInquiryStatus } from "@/lib/booking-pipeline";
 import { sendEmail, depositConfirmedEmail } from "@/lib/email";
 import { getSiteConfig } from "@/lib/content";
-import { invalidateIntelligenceCaches } from "@/lib/ai/cognitive/cache";
 
 export interface PaymentRevenueSummary {
   todayCents: number;
@@ -274,8 +273,6 @@ async function advanceBookingAfterDeposit(submissionId: string, amountCents: num
   });
   if (count === 0) return;
 
-  void invalidateIntelligenceCaches().catch(() => {});
-
   let data: Record<string, unknown> = {};
   try {
     data = JSON.parse(submission.data) as Record<string, unknown>;
@@ -356,7 +353,6 @@ export async function ingestStripeEvent(event: {
       paidAt,
       raw: event,
     });
-    void invalidateIntelligenceCaches().catch(() => {});
     const submissionId = asString(asObj(obj.metadata)?.submissionId);
     if (submissionId) await advanceBookingAfterDeposit(submissionId, amount).catch(() => {});
     return { ok: true as const, type: event.type };
@@ -377,7 +373,6 @@ export async function ingestStripeEvent(event: {
       paidAt,
       raw: event,
     });
-    void invalidateIntelligenceCaches().catch(() => {});
     const submissionId = asString(asObj(obj.metadata)?.submissionId);
     if (submissionId) await advanceBookingAfterDeposit(submissionId, amount).catch(() => {});
     return { ok: true as const, type: event.type };
@@ -388,7 +383,6 @@ export async function ingestStripeEvent(event: {
     if (amountRefunded > 0) {
       const stripePaymentId = asString(obj.payment_intent) || asString(obj.id);
       await markPaymentRefunded(stripePaymentId, amountRefunded, event);
-      void invalidateIntelligenceCaches().catch(() => {});
       return { ok: true as const, type: event.type };
     }
   }

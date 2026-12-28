@@ -12,10 +12,10 @@ test.describe("Admin authentication", () => {
     }
 
     await page.goto("/admin/login");
-    await page.getByLabel("Admin Password").fill(password);
+    await page.getByLabel("Password").fill(password);
     await page.getByRole("button", { name: "Sign In" }).click();
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
     await page.goto("/admin/login");
     await page.evaluate(async () => {

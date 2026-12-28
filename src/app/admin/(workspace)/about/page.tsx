@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AdminPageHeader } from "@/components/admin/os/AdminOSComponents";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   AdminField,
@@ -74,6 +75,7 @@ export default function AdminAboutPage() {
 
   return (
     <AdminShell title="About Page">
+      <AdminPageHeader title="About" description="Your story, portrait and how you work." />
       <div className="space-y-10">
         <section className="border border-stone/30 p-6">
           <h2 className="mb-6 font-display text-xl">Hero</h2>

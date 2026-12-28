@@ -20,7 +20,7 @@ export function VolPricesPanel({
   const rules = volApplyRules(deadlineHours);
   return (
     <fieldset className="space-y-5 border-t border-stone/30 pt-8">
-      <legend className="text-xs tracking-[0.2em] text-fog uppercase">Portrait Experiences · prices</legend>
+      <legend className="font-display text-2xl">Portrait Experiences and prices</legend>
 
       <ul aria-label="How it works" className="space-y-2 border border-stone/40 p-4 text-sm leading-relaxed text-cream/85 md:p-5">
         {rules.map((rule) => (
@@ -87,7 +87,7 @@ function TierOption({
         <span className="text-cream">{title}</span>
         {price && <span className="font-medium text-accent">{price}</span>}
       </span>
-      <span className="mt-1 block text-xs leading-relaxed text-muted">{lines.join(" · ")}</span>
+      <span className="mt-1 block text-sm leading-relaxed text-muted">{lines.join(" · ")}</span>
     </span>
   );
   if (!onSelect) {
@@ -96,7 +96,7 @@ function TierOption({
   return (
     <label
       className={`flex min-h-14 cursor-pointer items-start gap-3 border px-4 py-3 text-sm transition-colors ${
-        selected ? "border-cream/70" : "border-stone/40 hover:border-stone"
+        selected ? "border-cream bg-charcoal" : "border-stone/40 hover:border-stone"
       }`}
     >
       <input

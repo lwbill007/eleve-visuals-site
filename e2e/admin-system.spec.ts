@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("persistent admin cockpit", () => {
+test.describe("admin frame", () => {
   test("keeps shell mounted and resolves exact query routes", async ({ page }, testInfo) => {
     await page.goto("/admin");
     const shell = page.locator("[data-admin-shell-root]");
@@ -13,8 +13,6 @@ test.describe("persistent admin cockpit", () => {
     if (testInfo.project.name === "admin-mobile") {
       await page.getByRole("button", { name: "Open menu" }).click();
     }
-    const workToggle = sidebar.getByRole("button", { name: /work/i });
-    if ((await workToggle.getAttribute("aria-expanded")) !== "true") await workToggle.click();
     await sidebar.getByRole("link", { name: "Pipeline", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/pipeline/);
     await expect(shell).toHaveAttribute("data-e2e-persistent", "true");
@@ -40,14 +38,14 @@ test.describe("persistent admin cockpit", () => {
     );
   });
 
-  test("command dialog traps interaction and closes with Escape", async ({ page }) => {
+  test("search box traps interaction and closes with Escape", async ({ page }) => {
     await page.goto("/admin");
-    const dialog = page.getByRole("dialog", { name: "Command palette" });
+    const dialog = page.getByRole("dialog", { name: "Search", exact: true });
     await expect(async () => {
       await page.keyboard.press("Control+k");
       await expect(dialog).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 10_000 });
-    await expect(dialog.getByPlaceholder(/revenue/i)).toBeFocused();
+    await expect(dialog.getByRole("textbox", { name: "Search" })).toBeFocused();
     await expect(page.locator("[data-admin-shell-root]")).toHaveAttribute("inert", "");
 
     await page.keyboard.press("Escape");
@@ -108,7 +106,7 @@ test.describe("persistent admin cockpit", () => {
     await page.evaluate(() => {
       document.documentElement.style.zoom = "2";
     });
-    await expect(page.getByRole("heading", { name: "Home", exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );

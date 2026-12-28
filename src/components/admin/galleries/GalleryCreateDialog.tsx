@@ -92,12 +92,12 @@ export default function GalleryCreateDialog({
       role="dialog"
       aria-modal="true"
       aria-label="New gallery"
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/90 p-4 backdrop-blur-sm sm:p-10"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/90 p-4 sm:p-10"
     >
       <div className="w-full max-w-2xl border border-stone bg-charcoal p-6 sm:p-10">
         <div className="mb-8 flex items-start justify-between gap-6">
           <div>
-            <p className="font-body text-[0.58rem] uppercase tracking-[0.3em] text-accent">
+            <p className="font-body text-xs text-accent">
               {step === "details"
                 ? "Step 1 — Client"
                 : step === "settings"
@@ -106,7 +106,7 @@ export default function GalleryCreateDialog({
                     ? "Step 3 — Upload"
                     : "Ready to send"}
             </p>
-            <h2 className="mt-3 font-display text-2xl font-light tracking-wide text-cream">
+            <h2 className="mt-3 font-display text-2xl font-light text-cream">
               {step === "publish" ? "Gallery published" : "New gallery"}
             </h2>
           </div>
@@ -264,12 +264,12 @@ function SharePanel({
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-body text-[0.58rem] uppercase tracking-[0.28em] text-muted">Gallery link</p>
+        <p className="font-body text-xs text-muted">Gallery link</p>
         <p className="mt-2 break-all font-body text-sm text-cream">{url}</p>
       </div>
       <div>
-        <p className="font-body text-[0.58rem] uppercase tracking-[0.28em] text-muted">Access code</p>
-        <p className="mt-2 font-display text-2xl tracking-[0.3em] text-accent">{code}</p>
+        <p className="font-body text-xs text-muted">Access code</p>
+        <p className="mt-2 font-display text-2xl text-accent">{code}</p>
         <p className="mt-3 font-body text-xs text-muted">
           This is the only time the code is shown. It is stored hashed — you can regenerate it, but
           it cannot be looked up.
@@ -289,7 +289,7 @@ function SharePanel({
       <button
         type="button"
         onClick={onDone}
-        className="w-full border border-stone px-6 py-3 font-body text-[0.6rem] uppercase tracking-[0.3em] text-cream transition-colors hover:border-accent hover:text-accent"
+        className="w-full border border-stone px-6 py-3 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent"
       >
         Done
       </button>
@@ -310,7 +310,7 @@ function CopyButton({
     <button
       type="button"
       onClick={onClick}
-      className={`border px-5 py-2.5 font-body text-[0.58rem] uppercase tracking-[0.26em] transition-colors ${
+      className={`border px-5 py-2.5 font-body text-xs transition-colors ${
         active ? "border-accent text-accent" : "border-stone text-cream hover:border-accent hover:text-accent"
       }`}
     >
@@ -330,7 +330,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="font-body text-[0.58rem] uppercase tracking-[0.28em] text-muted">{label}</span>
+      <span className="font-body text-xs text-muted">{label}</span>
       <div className="mt-2">{children}</div>
       {hint ? <p className="mt-2 font-body text-xs text-stone">{hint}</p> : null}
     </label>
@@ -407,7 +407,7 @@ function Actions({
       <button
         type="button"
         onClick={onCancel}
-        className="font-body text-[0.6rem] uppercase tracking-[0.28em] text-muted transition-colors hover:text-cream"
+        className="font-body text-xs text-muted transition-colors hover:text-cream"
       >
         {cancelLabel}
       </button>
@@ -415,7 +415,7 @@ function Actions({
         type="button"
         onClick={onNext}
         disabled={nextDisabled}
-        className="border border-stone px-7 py-3 font-body text-[0.6rem] uppercase tracking-[0.28em] text-cream transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+        className="border border-stone px-7 py-3 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
       >
         {nextLabel}
       </button>

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminField, AdminInput, AdminTextarea, ImageUpload, VideoUpload } from "@/components/admin/AdminForm";
 import { WorkspaceChrome } from "@/components/admin/os/WorkspaceFrame";
-import { osEyebrow } from "@/lib/ai/platform/os-systems";
 import { adminFetch } from "@/lib/admin-fetch";
 import { useUnsavedChangesWarning } from "@/hooks/useAdminEditor";
 import { cn } from "@/lib/utils";
@@ -41,10 +40,10 @@ interface AdminState {
 const TIME_ZONES = ["America/Los_Angeles", "America/Denver", "America/Chicago", "America/New_York", "UTC"];
 
 const btn =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex min-h-11 items-center justify-center border px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const btnGhost = `${btn} border-stone/50 text-cream hover:border-accent`;
 const btnPrimary = `${btn} border-accent bg-accent text-ink hover:bg-cream`;
-const card = "rounded-2xl border border-stone/30 bg-charcoal/40 p-5 md:p-6";
+const card = " border border-stone/30 bg-charcoal/40 p-5 md:p-6";
 
 function formatInstant(value: number | string | null | undefined, timeZone = "America/Los_Angeles") {
   if (value === null || value === undefined || value === "") return "—";
@@ -242,13 +241,12 @@ export default function SeasonalCampaignsPage() {
   return (
     <AdminShell title="Seasonal Campaigns">
       <WorkspaceChrome
-        eyebrow={osEyebrow("create", "Which edition is the site wearing?")}
         title="Seasonal Campaigns"
         description="Switch the public website between Default ÉLEVÉ and a seasonal campaign, schedule it, preview it privately and roll back. Your default homepage content is never changed."
         onRefresh={() => void load()}
       >
         {loadError ? (
-          <p className="rounded-xl border border-red-400/40 bg-red-950/30 p-4 text-sm text-red-200" role="alert">{loadError}</p>
+          <p className=" border border-red-400/40 bg-red-950/30 p-4 text-sm text-red-200" role="alert">{loadError}</p>
         ) : null}
 
         {!state ? (
@@ -257,7 +255,7 @@ export default function SeasonalCampaignsPage() {
           <div className="space-y-6 pb-4">
             {/* Live status */}
             <section className={card} aria-labelledby="seasonal-live">
-              <h2 id="seasonal-live" className="text-xs tracking-[0.2em] text-fog uppercase">Live website now</h2>
+              <h2 id="seasonal-live" className="text-xs text-fog ">Live website now</h2>
               <p className="mt-2 font-display text-2xl text-cream">
                 {state.live.campaignId
                   ? state.published.campaigns.find((c) => c.id === state.live.campaignId)?.name
@@ -489,8 +487,8 @@ export default function SeasonalCampaignsPage() {
                   </fieldset>
                   <div className="mt-6 grid gap-6 lg:grid-cols-3">
                     {campaign.experience.cards.map((item, index) => (
-                      <fieldset key={item.id} className="space-y-3 rounded-xl border border-stone/30 p-4" disabled={readOnly}>
-                        <legend className="px-1 text-xs tracking-[0.18em] text-fog uppercase">Card {index + 1}</legend>
+                      <fieldset key={item.id} className="space-y-3 border border-stone/30 p-4" disabled={readOnly}>
+                        <legend className="px-1 text-xs text-fog ">Card {index + 1}</legend>
                         <label className="flex items-center gap-3 text-sm text-cream">
                           <input type="checkbox" checked={item.enabled} onChange={(e) => updateCard(index, { enabled: e.target.checked })} />
                           Visible
@@ -523,7 +521,7 @@ export default function SeasonalCampaignsPage() {
                             aria-label={`${key} colour picker`}
                             value={campaign.accent[key]}
                             onChange={(e) => updateCampaign((c) => ({ ...c, accent: { ...c.accent, [key]: e.target.value.toUpperCase() } }))}
-                            className="h-11 w-14 shrink-0 cursor-pointer rounded border border-stone/40 bg-transparent p-1"
+                            className="h-11 w-14 shrink-0 cursor-pointer border border-stone/40 bg-transparent p-1"
                           />
                           <AdminInput
                             value={campaign.accent[key]}
@@ -557,14 +555,14 @@ export default function SeasonalCampaignsPage() {
                     <button type="button" className={btnGhost} onClick={() => void openPreview("default")} disabled={busy !== ""}>
                       Preview Default ÉLEVÉ
                     </button>
-                    <div className="flex rounded-lg border border-stone/40 p-1" role="group" aria-label="Preview device">
+                    <div className="flex border border-stone/40 p-1" role="group" aria-label="Preview device">
                       {(["desktop", "mobile"] as const).map((device) => (
                         <button
                           key={device}
                           type="button"
                           aria-pressed={previewDevice === device}
                           onClick={() => setPreviewDevice(device)}
-                          className={cn("min-h-9 rounded px-3 text-sm capitalize", previewDevice === device ? "bg-accent text-ink" : "text-fog")}
+                          className={cn("min-h-9 px-3 text-sm capitalize", previewDevice === device ? "bg-accent text-ink" : "text-fog")}
                         >
                           {device}
                         </button>
@@ -580,12 +578,12 @@ export default function SeasonalCampaignsPage() {
                     ) : null}
                   </div>
                   {previewOpen ? (
-                    <div className="mt-5 overflow-x-auto rounded-xl border border-stone/30 bg-ink p-3">
+                    <div className="mt-5 overflow-x-auto border border-stone/30 bg-ink p-3">
                       <iframe
                         key={`${previewNonce}-${previewMode}`}
                         title={`Preview: ${previewMode === "campaign" ? campaign.name : "Default ÉLEVÉ"} (${previewDevice})`}
                         src={previewSrc}
-                        className="mx-auto block h-[780px] rounded-lg bg-ink"
+                        className="mx-auto block h-[780px] bg-ink"
                         style={{ width: previewDevice === "mobile" ? 390 : "100%", minWidth: previewDevice === "mobile" ? 390 : 1024 }}
                       />
                     </div>

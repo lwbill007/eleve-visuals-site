@@ -8,7 +8,7 @@ import {
   formatVolPrice,
   offeredVolTiers,
 } from "@/lib/vol-tiers";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useUploadsActive } from "@/lib/upload-tracker";
@@ -28,10 +28,7 @@ import {
   FileUpload,
   StringListEditor,
 } from "@/components/admin/AdminForm";
-import { OsCapabilityGrid, type OsCapability } from "@/components/admin/os/OsCapabilityGrid";
 import { WorkspaceChrome, WorkspaceError } from "@/components/admin/os/WorkspaceFrame";
-import { METRIC_OWNERS } from "@/lib/ai/platform/metric-owners";
-import { osEyebrow } from "@/lib/ai/platform/os-systems";
 import {
   SESSION_VOLUME_STATUSES,
   type SessionTimelineStep,
@@ -249,102 +246,14 @@ export default function AdminSessionsPage() {
     setAppSaving(false);
   }
 
-  const hasVolumes = items.length > 0;
-  const volumeCapabilities: OsCapability[] = useMemo(() => {
-    const appsOwner = METRIC_OWNERS.applications;
-    const finance = METRIC_OWNERS.financial_center;
-    const analytics = METRIC_OWNERS.analytics;
-    return [
-      {
-        id: "apps",
-        label: "Applications",
-        status: hasVolumes ? "live" : "planned",
-        summary: hasVolumes
-          ? "Application pipeline is live — cast decisions live on Applications."
-          : "Applications attach to a Volume cycle.",
-        href: "/admin/applications",
-        missing: hasVolumes
-          ? undefined
-          : {
-              label: "Applications",
-              reason: "No Volume cycle to attach applications",
-              required: ["Session Volume published or open for apply"],
-              confidence: 0,
-              unlockAfter: "Unlock after creating a Volume",
-              owner: appsOwner,
-              unlockHref: "/admin/applications",
-            },
-      },
-      {
-        id: "revenue",
-        label: "Revenue",
-        status: "planned",
-        summary: "Volume revenue is owned by Financial Center — never invent ROI here.",
-        href: "/admin/financial",
-        missing: {
-          label: "Volume revenue",
-          reason: "No Payment ↔ Volume attribution",
-          required: ["Succeeded Payment rows", "Volume linked to settlement"],
-          confidence: 0,
-          unlockAfter: "Unlock after Financial Center attributes cash to Volumes",
-          owner: finance,
-          unlockHref: "/admin/financial",
-        },
-      },
-      {
-        id: "profit",
-        label: "Profit",
-        status: "planned",
-        summary: "Profit requires verified revenue − verified expenses.",
-        href: "/admin/financial",
-        missing: {
-          label: "Volume profit",
-          reason: "Cannot compute without expenses + attributed revenue",
-          required: ["Volume revenue attribution", "Expense / COGS ledger"],
-          confidence: 0,
-          unlockAfter: "Unlock after Financial Center expense + attribution",
-          owner: finance,
-          unlockHref: "/admin/financial",
-        },
-      },
-      {
-        id: "traffic",
-        label: "Traffic",
-        status: "planned",
-        summary: "Traffic is owned by Analytics SSoT — this page does not duplicate charts.",
-        href: "/admin/analytics",
-        missing: {
-          label: "Volume traffic",
-          reason: "No per-Volume path analytics attribution on this page",
-          required: ["Analytics events on /sessions/* paths", "Volume slug mapping"],
-          confidence: 0,
-          unlockAfter: "Unlock after Analytics attributes sessions paths to Volumes",
-          owner: analytics,
-          unlockHref: "/admin/analytics",
-        },
-      },
-    ];
-  }, [hasVolumes]);
 
   return (
-    <AdminShell title="Volumes">
+    <AdminShell title="Sessions volumes">
       <WorkspaceChrome
-        eyebrow={osEyebrow("create", "How is this Volume performing?")}
-        title="Volumes"
-        description="Signature campaigns with ROI and lessons learned. Production fields are editable here; revenue, profit, and traffic stay MissingMetric until owners can verify them."
-        related={[
-          { label: "Sessions", href: "/admin/sessions-hub", desc: "How do we produce the shoot?" },
-          { label: "Applications", href: "/admin/applications", desc: "Who should we cast?" },
-          { label: "Analytics", href: "/admin/analytics", desc: "What is traffic doing?" },
-          { label: "Financial Center", href: "/admin/financial", desc: "Where is the money?" },
-        ]}
+        title="Sessions volumes"
+        description="Each finished Sessions volume: story, photos, video, cast and credits."
       >
-      <OsCapabilityGrid
-        className="mb-8"
-        title="Volume performance honesty"
-        subtitle="Apps may be live. Revenue, profit, and traffic are never invented on this page."
-        capabilities={volumeCapabilities}
-      />
+      
       {loadError && (
         <div className="mb-6">
           <WorkspaceError message={loadError} onRetry={() => void load()} />
@@ -356,7 +265,7 @@ export default function AdminSessionsPage() {
             key={mode}
             type="button"
             onClick={() => setView(mode)}
-            className={`px-3 py-1.5 text-xs uppercase ${
+            className={`px-3 py-1.5 text-xs ${
               view === mode ? "bg-cream text-ink" : "border border-stone/50 text-fog"
             }`}
           >
@@ -400,7 +309,7 @@ export default function AdminSessionsPage() {
             type="button"
             onClick={saveApplicationCopy}
             disabled={appSaving}
-            className="admin-touch-btn bg-cream tracking-[0.15em] text-ink uppercase disabled:opacity-50 sm:px-6"
+            className="admin-touch-btn bg-cream text-ink disabled:opacity-50 sm:px-6"
           >
             {appSaving ? "Saving..." : "Save Application Copy"}
           </button>
@@ -415,7 +324,7 @@ export default function AdminSessionsPage() {
             setValidationErrors({});
             setEditing(emptyVolume());
           }}
-          className="admin-touch-btn-compact shrink-0 bg-cream tracking-[0.15em] text-ink uppercase"
+          className="admin-touch-btn-compact shrink-0 bg-cream text-ink "
         >
           New Volume
         </button>
@@ -1115,7 +1024,7 @@ export default function AdminSessionsPage() {
                   </label>
                 ))}
               </div>
-              <div className="mt-6 rounded-lg border border-stone/30 p-4">
+              <div className="mt-6 border border-stone/30 p-4">
                 <label className="flex items-center gap-2 text-sm text-cream">
                   <input
                     type="checkbox"
@@ -1277,14 +1186,14 @@ export default function AdminSessionsPage() {
               type="button"
               onClick={save}
               disabled={saving || uploadsActive}
-              className="admin-touch-btn bg-cream tracking-[0.15em] text-ink uppercase disabled:opacity-50 sm:px-6"
+              className="admin-touch-btn bg-cream text-ink disabled:opacity-50 sm:px-6"
             >
               {uploadsActive ? "Wait for uploads…" : saving ? "Saving..." : "Save Volume"}
             </button>
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="admin-touch-btn border border-stone tracking-[0.15em] text-fog uppercase sm:px-6"
+              className="admin-touch-btn border border-stone text-fog sm:px-6"
             >
               Cancel
             </button>

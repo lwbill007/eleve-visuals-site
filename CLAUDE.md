@@ -14,9 +14,9 @@ Next.js 15 (App Router) · TypeScript · React 19 · Tailwind · Prisma 6 + Post
 4. Never hardcode or log secrets. Real API keys live in Vercel env vars / `.env` (gitignored), never in code or commit messages.
 5. Prefer the smallest correct change over a rewrite. Match existing file/component conventions exactly rather than introducing a new style.
 
-## Anti-fabrication (read this before touching AI or metrics code)
+## Anti-fabrication (read this before touching metrics code)
 
-The admin OS has a "Business Truth Registry" (`src/lib/ai/platform/truth-resolver.ts`) that labels every metric Verified / Calculated / Estimated / Predicted / Unknown based on real data provenance — never invents a number to fill a gap. The same philosophy shows up as `MissingMetricCard`/`OsCapabilityGrid` components across the admin UI: an unbuilt feature shows an honest "Unknown, here's what's required to unlock it" card instead of a fake value or a hidden section. When adding a new metric or AI-surfaced insight, follow this pattern — do not backfill a plausible-looking number for something not actually measured. A connector's health should reflect whether it *actually synced recently*, not just whether an env var is present (see `src/lib/ai/platform/connectors.ts`).
+Admin screens show only counts read straight from the database. Never invent a number to fill a gap: if something is not measured, leave it off the page. Verified revenue comes only from `VERIFIED_SETTLED_PAYMENT_WHERE` in `src/lib/payments.ts`.
 
 ## Booking pipeline (canonical stages)
 
@@ -32,9 +32,9 @@ Contract signing and the Stripe deposit both happen client-side via a private pe
 
 Stripe is wired for deposits only (50% of `estimateSubmissionValue()`, the one source of truth for a booking's dollar value — always call this rather than re-deriving pricing). Checkout Session creation: `src/lib/stripe-client.ts`. Webhook ingestion (already handles `payment_intent.succeeded`, `checkout.session.completed`, `charge.refunded`): `src/lib/payments.ts` + `src/app/api/webhooks/stripe/route.ts`, signature-verified by a hand-rolled HMAC check (no Stripe SDK in that one file, deliberately — don't add the SDK there without reason). Only `status: "succeeded" AND verificationStatus: "verified"` Payment rows count as real revenue anywhere in the app.
 
-## AI layer
+## Admin
 
-Every AI call funnels through `aiComplete()`/`aiStream()` in `src/lib/ai/adapter.ts` — that's the one chokepoint for provider routing, caching, and the daily call cap. Don't call OpenRouter/Ollama directly from feature code. `src/lib/admin-request-guard.ts`'s `guardMutatingAdminAi()` (rate-limit + CSRF) gates every mutating/LLM-costing admin route — apply it to new ones. OpenRouter's free tier has a daily request cap; when it's hit, features fall back to a rules-based path rather than failing — that's intentional, not a bug to "fix" in code.
+The admin is deliberately small. `src/config/admin-nav.ts` is the one list of its pages: the sidebar, search box and `e2e/admin-pages.spec.ts` all read it. The former AI layer (`src/lib/ai`, `/api/admin/ai/*`, briefings, forecasts, automations) was removed on 2026-12-28; its database tables are left in place and unused. `src/lib/admin-request-guard.ts` (rate limit + CSRF) gates mutating admin routes; apply it to new ones.
 
 ## Database
 

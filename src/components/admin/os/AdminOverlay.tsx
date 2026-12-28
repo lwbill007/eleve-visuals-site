@@ -105,7 +105,7 @@ export function AdminOverlay({
   return createPortal(
     <div
       className={cn(
-        "fixed inset-0 z-[400] flex bg-ink/80 backdrop-blur-md",
+        "theme-light fixed inset-0 z-[400] flex bg-black/60 text-cream",
         variant === "dialog"
           ? "items-start justify-center p-4 pt-[max(3rem,12vh)]"
           : "items-stretch justify-end"
@@ -122,9 +122,9 @@ export function AdminOverlay({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "overflow-hidden border border-stone/30 bg-charcoal shadow-2xl outline-none motion-reduce:transition-none",
+          "overflow-hidden bg-ink outline-none motion-reduce:transition-none",
           variant === "dialog"
-            ? "w-full max-w-xl rounded-xl"
+            ? "w-full max-w-xl"
             : "h-full w-full max-w-md border-y-0 border-r-0",
           className
         )}

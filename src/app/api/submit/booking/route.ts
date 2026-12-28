@@ -140,28 +140,11 @@ export async function POST(request: Request) {
           replyTo: siteConfig.email || undefined,
         });
       })(),
-      (async () => {
-        const { emitBusinessEvent } = await import("@/lib/ai/platform/business-events");
-        await emitBusinessEvent({
-          type: "booking_created",
-          entityId: inquiryId,
-          entityType: "submission",
-          payload: { type: "booking" },
-          source: "booking_form",
-        });
-      })(),
     ];
     const results = await Promise.allSettled(tasks);
     for (const result of results) {
       if (result.status === "rejected") console.error("Booking follow-up failed:", result.reason);
     }
-    const [{ triggerIntelligenceRefreshBackground }, { generateBookingProductionIntelBackground }] =
-      await Promise.all([
-        import("@/lib/ai/memory/knowledge/trigger"),
-        import("@/lib/ai/intelligence/booking-production-brief"),
-      ]);
-    triggerIntelligenceRefreshBackground("booking_received");
-    generateBookingProductionIntelBackground(inquiryId, submissionData);
   });
 
   return NextResponse.json({ ok: true, inquiryId });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { requireAdmin, requireMinimumRole } from "@/lib/auth";
+import { requireMinimumRole } from "@/lib/auth";
 import { inferMimeType, assertExtensionMatchesMime, detectImageMime } from "@/lib/image-url";
 import {
   blobFolderForMime,
@@ -113,8 +113,6 @@ export async function POST(request: Request) {
       }
 
       console.log("[upload-api] success", { url: blobUrl });
-      const { triggerIntelligenceRefreshBackground } = await import("@/lib/ai/memory/knowledge/trigger");
-      triggerIntelligenceRefreshBackground("portfolio_upload");
       return NextResponse.json({ url: blobUrl });
     }
 
@@ -141,8 +139,6 @@ export async function POST(request: Request) {
     }
 
     console.log("[upload-api] local success", { url: localUrl });
-    const { triggerIntelligenceRefreshBackground } = await import("@/lib/ai/memory/knowledge/trigger");
-    triggerIntelligenceRefreshBackground("portfolio_upload");
     return NextResponse.json({ url: localUrl });
   } catch (error) {
     console.error("Upload error:", error);

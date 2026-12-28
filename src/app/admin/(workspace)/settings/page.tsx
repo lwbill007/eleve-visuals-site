@@ -2,7 +2,6 @@
 
 import { linesToNav, navToLines } from "@/lib/navigation";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   AdminField,
@@ -11,12 +10,10 @@ import {
   SaveBar,
   StringListEditor,
 } from "@/components/admin/AdminForm";
-import { OsCapabilityGrid, type OsCapability } from "@/components/admin/os/OsCapabilityGrid";
 import { WorkspaceChrome } from "@/components/admin/os/WorkspaceFrame";
 import { adminFetch } from "@/lib/admin-fetch";
 import { saveAdminContent } from "@/lib/admin-save";
 import { DEFAULT_BRAND_COLORS, DEFAULT_NAVIGATION, DEFAULT_SITE_CONFIG } from "@/lib/defaults";
-import { METRIC_OWNERS } from "@/lib/ai/platform/metric-owners";
 import type { BrandColors, NavigationConfig, SiteConfig } from "@/lib/types";
 
 function DomainSection({
@@ -41,17 +38,6 @@ export default function AdminSettingsPage() {
   const [navigation, setNavigation] = useState<NavigationConfig>(DEFAULT_NAVIGATION);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [access, setAccess] = useState<{
-    session: { role: string; email?: string; name?: string } | null;
-    roles: string[];
-    note: string;
-  } | null>(null);
-
-  useEffect(() => {
-    adminFetch("/api/admin/auth/session-info")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && setAccess(d));
-  }, []);
 
   useEffect(() => {
     adminFetch("/api/admin/content")
@@ -85,186 +71,15 @@ export default function AdminSettingsPage() {
     setSaving(false);
   }
 
-  const owner = METRIC_OWNERS.settings;
-  const domainMap: OsCapability[] = [
-    {
-      id: "organization",
-      label: "Organization",
-      status: "live",
-      summary: "Site name, contact, hours, social handles — editable below.",
-      href: "#organization",
-    },
-    {
-      id: "team",
-      label: "Team & Permissions",
-      status: "partial",
-      summary: access
-        ? `Signed in as ${access.session?.role ?? "—"}. Role ladder visible; invite UI not shipped.`
-        : "Session role info loading…",
-      href: "#team",
-    },
-    {
-      id: "branding",
-      label: "Branding",
-      status: "live",
-      summary: "Colors, logo, SEO assets, and navigation editors live below.",
-      href: "#branding",
-    },
-    {
-      id: "integrations",
-      label: "Integrations",
-      status: "planned",
-      summary: "Third-party connectors are not configurable here yet.",
-      missing: {
-        label: "Integrations",
-        reason: "No unified integrations registry on Settings",
-        required: ["Connector catalog", "OAuth / API key vault", "Health probes"],
-        confidence: 0,
-        unlockAfter: "Unlock after connector registry ships",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "ai-providers",
-      label: "AI Providers & Routing",
-      status: "partial",
-      summary: "Live routing telemetry lives in AI Operations — not editable here.",
-      href: "/admin/ai-operations",
-    },
-    {
-      id: "security",
-      label: "Security",
-      status: "planned",
-      summary: "Security policies are not configurable on this page yet.",
-      missing: {
-        label: "Security",
-        reason: "No security policy editor (SSO, session, IP allowlist)",
-        required: ["Auth policy model", "Session controls", "Audit of policy changes"],
-        confidence: 0,
-        unlockAfter: "Unlock after security policy surface ships",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "billing",
-      label: "Billing",
-      status: "partial",
-      summary: "Settled cash is owned by Financial Center — no plan/billing editor here.",
-      href: "/admin/financial",
-    },
-    {
-      id: "apis",
-      label: "APIs & Webhooks",
-      status: "partial",
-      summary: "Outbound notification webhooks live under Notifications.",
-      href: "/admin/notifications",
-    },
-    {
-      id: "backups",
-      label: "Backups",
-      status: "planned",
-      summary: "Backup schedule and restore are not configurable yet.",
-      missing: {
-        label: "Backups",
-        reason: "No backup schedule or restore controls in Settings",
-        required: ["Backup job", "Retention policy", "Restore runbook"],
-        confidence: 0,
-        unlockAfter: "Unlock after backup jobs ship",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "audit",
-      label: "Audit Logs",
-      status: "partial",
-      summary: "Notification activity log exists; full OS audit trail not centralized here.",
-      href: "/admin/notifications",
-    },
-    {
-      id: "flags",
-      label: "Feature Flags",
-      status: "planned",
-      summary: "No feature-flag console yet.",
-      missing: {
-        label: "Feature Flags",
-        reason: "Feature flags are not editable in Settings",
-        required: ["Flag registry", "Per-environment overrides", "Audit of flag changes"],
-        confidence: 0,
-        unlockAfter: "Unlock after feature-flag service ships",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "devtools",
-      label: "Developer Tools",
-      status: "planned",
-      summary: "Dev tooling console is not exposed in Settings.",
-      missing: {
-        label: "Developer Tools",
-        reason: "No developer tools panel (API keys, sandbox, debug)",
-        required: ["API key management", "Sandbox toggles", "Debug export"],
-        confidence: 0,
-        unlockAfter: "Unlock after developer tools surface ships",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-  ];
-
   return (
     <AdminShell title="Settings">
       <WorkspaceChrome
-        eyebrow="Trust · How is the OS configured?"
         title="Settings"
-        description="Clear configuration domains. Live editors for Organization and Branding; everything else shows MissingMetric until configurable — never invent controls."
-        related={[
-          { label: "Executive QA", href: "/admin/qa", desc: "Gaps" },
-          { label: "Notifications", href: "/admin/notifications", desc: "Alerts" },
-          { label: "AI Operations", href: "/admin/ai-operations", desc: "Providers" },
-          { label: "Financial Center", href: "/admin/financial", desc: "Billing cash" },
-        ]}
+        description="Your site name, contact details, logo, colours and menu."
       >
-        <OsCapabilityGrid
-          title="Configuration domains"
-          subtitle="Jump to live editors or see unlock criteria for domains not yet configurable."
-          capabilities={domainMap}
-          className="mb-10"
-        />
-
-        <div className="mb-8 flex flex-wrap gap-2 text-[0.65rem]">
-          {[
-            ["organization", "Organization"],
-            ["team", "Team"],
-            ["branding", "Branding"],
-          ].map(([href, label]) => (
-            <a
-              key={href}
-              href={`#${href}`}
-              className="rounded-full border border-stone/30 px-3 py-1 text-fog hover:border-accent/40 hover:text-cream"
-            >
-              {label}
-            </a>
-          ))}
-          <Link
-            href="/admin/ai-operations"
-            className="rounded-full border border-stone/30 px-3 py-1 text-fog hover:border-accent/40 hover:text-cream"
-          >
-            AI Providers
-          </Link>
-          <Link
-            href="/admin/financial"
-            className="rounded-full border border-stone/30 px-3 py-1 text-fog hover:border-accent/40 hover:text-cream"
-          >
-            Billing
-          </Link>
-        </div>
 
         <div className="space-y-10">
-          <DomainSection id="organization" title="Organization">
+          <DomainSection id="organization" title="Site and contact details">
             <div className="grid gap-4 md:grid-cols-2">
               <AdminField label="Site Name">
                 <AdminInput
@@ -338,26 +153,7 @@ export default function AdminSettingsPage() {
             </div>
           </DomainSection>
 
-          <DomainSection id="team" title="Team & Permissions">
-            {access ? (
-              <>
-                <p className="mb-4 text-sm text-fog">{access.note}</p>
-                <p className="text-sm text-cream">
-                  Signed in as{" "}
-                  <span className="text-accent">{access.session?.role ?? "—"}</span>
-                  {access.session?.email ? ` · ${access.session.email}` : ""}
-                </p>
-                <p className="mt-2 text-xs text-muted">Ladder: {access.roles.join(" → ")}</p>
-                <p className="mt-4 text-xs text-amber-200">
-                  Invite / role-edit UI is not configurable yet — see MissingMetric on Team & Permissions above.
-                </p>
-              </>
-            ) : (
-              <p className="text-sm text-muted">Loading session…</p>
-            )}
-          </DomainSection>
-
-          <DomainSection id="branding" title="Branding">
+          <DomainSection id="branding" title="Search, logo and colours">
             <div className="space-y-10">
               <div>
                 <h3 className="mb-4 text-sm text-cream">SEO & Assets</h3>
@@ -430,7 +226,7 @@ export default function AdminSettingsPage() {
                               brandColors: { ...siteConfig.brandColors, [key]: e.target.value },
                             })
                           }
-                          className="h-10 w-12 cursor-pointer border border-stone/40 bg-charcoal"
+                          className="h-12 w-14! shrink-0 cursor-pointer p-1! border border-stone/40 bg-charcoal"
                           aria-label={`${key} color picker`}
                         />
                         <AdminInput

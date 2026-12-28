@@ -41,10 +41,10 @@ export function AdminToastProvider({ children }: { children: React.ReactNode }) 
           <div
             key={t.id}
             className={cn(
-              "pointer-events-auto border px-4 py-3 text-sm shadow-lg backdrop-blur-md",
-              t.type === "success" && "border-emerald-500/40 bg-ink/95 text-cream",
-              t.type === "error" && "border-red-500/40 bg-ink/95 text-red-300",
-              t.type === "info" && "border-accent/40 bg-ink/95 text-cream"
+              "pointer-events-auto px-5 py-4 text-sm",
+              t.type === "success" && "bg-ink text-cream",
+              t.type === "error" && "bg-red-700 text-white",
+              t.type === "info" && "bg-ink text-cream"
             )}
           >
             {t.message}

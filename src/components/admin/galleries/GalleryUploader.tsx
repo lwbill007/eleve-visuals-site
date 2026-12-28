@@ -152,7 +152,7 @@ export default function GalleryUploader({ galleryId }: { galleryId: string }) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="mt-6 border border-stone px-6 py-2.5 font-body text-[0.58rem] uppercase tracking-[0.28em] text-cream transition-colors hover:border-accent hover:text-accent"
+          className="mt-6 border border-stone px-6 py-2.5 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent"
         >
           Choose files
         </button>
@@ -171,7 +171,7 @@ export default function GalleryUploader({ galleryId }: { galleryId: string }) {
 
       {items.length > 0 ? (
         <div className="mt-6">
-          <div className="mb-4 flex items-center justify-between font-body text-[0.58rem] uppercase tracking-[0.26em]">
+          <div className="mb-4 flex items-center justify-between font-body text-xs ">
             <span className="text-muted">
               {done} of {items.length} ready
             </span>
@@ -191,7 +191,7 @@ export default function GalleryUploader({ galleryId }: { galleryId: string }) {
               <li key={item.key} className="flex items-center gap-4 border border-stone/50 px-4 py-2.5">
                 <span className="flex-1 truncate font-body text-xs text-cream">{item.file.name}</span>
                 <span
-                  className={`font-body text-[0.55rem] uppercase tracking-[0.22em] ${
+                  className={`font-body text-xs ${
                     item.state === "ready"
                       ? "text-accent"
                       : item.state === "failed"

@@ -18,13 +18,13 @@ test.describe("Admin portfolio", () => {
     await adminField(page, "Title").fill(projectTitle);
     await adminField(page, "Year").fill("2026");
     await adminField(page, "Description").fill("Automated E2E portfolio item for QA.");
-    await adminField(page, "Image Alt Text").fill("E2E test project cover");
+    await adminField(page, "Cover Image Alt Text").fill("E2E test project cover");
     await page.getByRole("button", { name: "Save Project" }).click();
 
     await expect(page.getByText(projectTitle)).toBeVisible({ timeout: 15_000 });
 
-    page.once("dialog", (dialog) => dialog.accept());
-    const row = page.locator(".flex.items-center.gap-4", { hasText: projectTitle });
+    page.once("dialog", (dialog) => dialog.accept(projectTitle));
+    const row = page.getByText(projectTitle).locator('xpath=ancestor::*[.//button[normalize-space()="Delete"]][1]');
     await row.getByRole("button", { name: "Delete" }).click();
 
     await expect(page.getByText(projectTitle)).not.toBeVisible({ timeout: 15_000 });

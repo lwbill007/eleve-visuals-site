@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AdminPageSkeleton } from "@/components/admin/AdminPageSkeleton";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   AdminField,
@@ -11,15 +12,12 @@ import {
   SaveBar,
   StringListEditor,
 } from "@/components/admin/AdminForm";
-import { OsCapabilityGrid, type OsCapability } from "@/components/admin/os/OsCapabilityGrid";
 import { WorkspaceChrome } from "@/components/admin/os/WorkspaceFrame";
 import { cn } from "@/lib/utils";
 import { adminFetch } from "@/lib/admin-fetch";
 import { saveAdminContent } from "@/lib/admin-save";
 import { useAdminEditor } from "@/hooks/useAdminEditor";
 import { DEFAULT_HERO, DEFAULT_HOMEPAGE } from "@/lib/defaults";
-import { METRIC_OWNERS } from "@/lib/ai/platform/metric-owners";
-import { osEyebrow } from "@/lib/ai/platform/os-systems";
 import type { HeroContent, HomepageContent, SessionVolumeDTO, PortfolioItemDTO, TestimonialDTO } from "@/lib/types";
 
 export default function AdminHomepagePage() {
@@ -29,6 +27,7 @@ export default function AdminHomepagePage() {
   const [portfolio, setPortfolio] = useState<PortfolioItemDTO[]>([]);
   const [portfolioStatus, setPortfolioStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [testimonials, setTestimonials] = useState<TestimonialDTO[]>([]);
+  const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const editor = useAdminEditor(
@@ -70,6 +69,7 @@ export default function AdminHomepagePage() {
         setHero(nextHero);
         setHomepage(nextHomepage);
         resetEditor({ hero: nextHero, homepage: nextHomepage });
+        setLoading(false);
       });
     adminFetch("/api/admin/session-volumes")
       .then((r) => (r.ok ? r.json() : []))
@@ -124,34 +124,6 @@ export default function AdminHomepagePage() {
     });
   }
 
-  function applyRulebookDefaults() {
-    setHero({
-      ...DEFAULT_HERO,
-      image: hero.image,
-      imageAlt: hero.imageAlt || DEFAULT_HERO.imageAlt,
-      videoUrl: hero.videoUrl,
-    });
-    setHomepage({
-      ...homepage,
-      sections: DEFAULT_HOMEPAGE.sections.map((section) => ({ ...section })),
-      workFilters: [],
-      copy: {
-        ...DEFAULT_HOMEPAGE.copy,
-        cta: {
-          ...DEFAULT_HOMEPAGE.copy.cta,
-          backgroundImage: homepage.copy.cta.backgroundImage,
-          videoUrl: homepage.copy.cta.videoUrl,
-        },
-      },
-      trustBar: {
-        ...DEFAULT_HOMEPAGE.trustBar,
-        featuredTestimonialIds: homepage.trustBar.featuredTestimonialIds,
-      },
-      whyPillars: DEFAULT_HOMEPAGE.whyPillars.map((pillar) => ({ ...pillar })),
-      processSteps: DEFAULT_HOMEPAGE.processSteps.map((step) => ({ ...step })),
-    });
-    setMessage("Rulebook defaults applied locally. Review the page, then save when ready.");
-  }
 
   const featuredStories = useMemo(
     () => portfolio.filter((item) => item.published && !item.archived && item.featured),
@@ -172,141 +144,22 @@ export default function AdminHomepagePage() {
           ? "Ready"
           : "Needs proof";
 
-  const analytics = METRIC_OWNERS.analytics;
-  const homepageCapabilities: OsCapability[] = useMemo(
-    () => [
-      {
-        id: "cms",
-        label: "Homepage CMS",
-        status: "live",
-        summary: "Hero, sections, and CTA copy are editable here.",
-      },
-      {
-        id: "hero-ctr",
-        label: "Hero / CTA conversion",
-        status: "planned",
-        summary: "Conversion rates are owned by Analytics SSoT — not recalculated here.",
-        href: "/admin/analytics",
-        missing: {
-          label: "Homepage conversion metrics",
-          reason: "Metrics live in Analytics — this page edits content only",
-          required: ["Open Analytics for hero CTR and funnel"],
-          confidence: 0,
-          unlockAfter: "Open Analytics for measured homepage conversion",
-          owner: analytics,
-          unlockHref: "/admin/analytics",
-        },
-      },
-      {
-        id: "scroll",
-        label: "Scroll depth",
-        status: "planned",
-        summary: "Scroll depth is not instrumented on this page.",
-        missing: {
-          label: "Scroll depth",
-          reason: "No scroll-depth events attributed to homepage versions",
-          required: ["Scroll analytics events", "Version tagging"],
-          confidence: 0,
-          unlockAfter: "Unlock after scroll instrumentation in Analytics",
-          owner: analytics,
-          unlockHref: "/admin/analytics",
-        },
-      },
-      {
-        id: "ab",
-        label: "A/B / experiments",
-        status: homepage.experiment?.id ? "partial" : "planned",
-        summary: homepage.experiment?.id
-          ? "Experiment flags exist in CMS. Measured winners require Analytics sample size."
-          : "Homepage experiments need a measured framework.",
-        missing: {
-          label: "Homepage A/B winners",
-          reason: "No significance-gated experiment outcomes",
-          required: ["Traffic split", "Outcome events", "Sample size gate"],
-          confidence: 0,
-          unlockAfter: "Unlock after Analytics A/B framework",
-          owner: analytics,
-          unlockHref: "/admin/analytics",
-        },
-      },
-      {
-        id: "heatmaps",
-        label: "Heatmaps",
-        status: "planned",
-        summary: "Heatmaps are not connected.",
-        missing: {
-          label: "Heatmaps",
-          reason: "No heatmap connector",
-          required: ["Heatmap vendor", "Consent review"],
-          confidence: 0,
-          unlockAfter: "Unlock after heatmap connector",
-          owner: analytics,
-          unlockHref: "/admin/analytics",
-        },
-      },
-      {
-        id: "versions",
-        label: "Version history",
-        status: "partial",
-        summary: "Content saves overwrite CMS. Full version history with restore is partial.",
-        missing: {
-          label: "Homepage version history",
-          reason: "No immutable version store with restore",
-          required: ["Content version entity", "Diff + restore"],
-          confidence: 0,
-          unlockAfter: "Unlock after CMS versioning",
-          owner: analytics,
-          unlockHref: "/admin/qa",
-        },
-      },
-    ],
-    [analytics, homepage.experiment?.id]
-  );
+  // Editing before the saved words arrive would let them be overwritten.
+  if (loading) {
+    return (
+      <AdminShell title="Homepage">
+        <AdminPageSkeleton rows={6} />
+      </AdminShell>
+    );
+  }
 
   return (
-    <AdminShell title="Homepage Intelligence">
+    <AdminShell title="Homepage">
       <WorkspaceChrome
-        eyebrow={osEyebrow("grow", "Is the homepage converting?")}
-        title="Homepage Intelligence"
-        description="Hero/CTA/scroll/conversions with version history. Edit content here; measured conversion lives in Analytics SSoT. Heatmaps and A/B winners stay MissingMetric."
-        related={[
-          { label: "Analytics", href: "/admin/analytics", desc: "What is traffic doing?" },
-          { label: "Website Intelligence", href: "/admin/website", desc: "Is the site healthy?" },
-          { label: "Media", href: "/admin/media", desc: "Where is the asset?" },
-          { label: "Portfolio", href: "/admin/portfolio", desc: "Which work drives business?" },
-          { label: "Experience", href: "/admin/experience", desc: "Full client journey lives here" },
-        ]}
+        title="Homepage"
+        description="Change the words and pictures on your front page."
       >
-      <OsCapabilityGrid
-        className="mb-8"
-        title="Homepage measurement"
-        subtitle="Never invent CTR, scroll, or heatmap numbers on the CMS page."
-        capabilities={homepageCapabilities}
-      />
-      <section className="mb-10 border border-accent/35 bg-accent/[0.04] p-6 md:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <p className="text-[0.65rem] font-medium uppercase tracking-[0.2em] text-accent">
-              ÉLEVÉ rulebook alignment
-            </p>
-            <h2 className="mt-3 font-display text-2xl text-cream md:text-3xl">
-              Keep the CMS in step with the public experience.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-fog">
-              Restores the approved section order, hero, trust language, method principles, and CTA
-              copy. Uploaded hero and CTA media, the announcement, experiments, featured selections,
-              testimonials, and stats stay intact. Nothing is published until you save.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={applyRulebookDefaults}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center border border-accent px-5 text-xs font-medium uppercase tracking-[0.16em] text-cream transition-colors hover:bg-accent hover:text-ink"
-          >
-            Apply rulebook defaults
-          </button>
-        </div>
-      </section>
+      
       <div className="space-y-10">
         <section className="border border-stone/30 p-6">
           <h2 className="mb-6 font-display text-xl">Hero</h2>
@@ -757,7 +610,7 @@ export default function AdminHomepagePage() {
         <section className="border border-stone/30 p-6">
           <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
             <div>
-              <p className="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-accent">
+              <p className="text-xs font-medium text-accent">
                 Homepage proof
               </p>
               <h2 className="mt-2 font-display text-xl">Selected Stories Readiness</h2>
@@ -768,7 +621,7 @@ export default function AdminHomepagePage() {
             </div>
             <span
               className={cn(
-                "w-fit border px-3 py-1 text-[0.65rem] font-medium uppercase tracking-[0.16em]",
+                "w-fit border px-3 py-1 text-xs font-medium ",
                 proofReady
                   ? "border-emerald-400/40 text-emerald-300"
                   : portfolioStatus === "unavailable"
@@ -795,7 +648,7 @@ export default function AdminHomepagePage() {
           </div>
           <Link
             href="/admin/portfolio"
-            className="mt-5 inline-flex min-h-11 items-center text-xs font-medium uppercase tracking-[0.16em] text-accent"
+            className="mt-5 inline-flex min-h-11 items-center text-xs font-medium text-accent"
           >
             Curate featured work →
           </Link>

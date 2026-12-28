@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-fetch";
+import { AdminPageHeader } from "@/components/admin/os/AdminOSComponents";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AdminField, AdminInput, AdminTextarea, ImageUpload } from "@/components/admin/AdminForm";
 import type { TestimonialDTO } from "@/lib/types";
@@ -82,6 +83,7 @@ export default function AdminTestimonialsPage() {
 
   return (
     <AdminShell title="Testimonials">
+      <AdminPageHeader title="Reviews" description="Client quotes shown on the site." />
       <div className="mb-6 flex justify-end">
         <button
           type="button"
@@ -89,7 +91,7 @@ export default function AdminTestimonialsPage() {
             setValidationErrors({});
             setEditing({ quote: "", name: "", role: "", image: null, imageAlt: "", featured: false, published: true, sortOrder: 0 });
           }}
-          className="bg-cream px-4 py-2 text-xs tracking-[0.15em] text-ink uppercase"
+          className="bg-cream px-4 py-2 text-xs text-ink "
         >
           Add Testimonial
         </button>
@@ -154,7 +156,7 @@ export default function AdminTestimonialsPage() {
                 type="button"
                 onClick={save}
                 disabled={saving || uploadsActive}
-                className="bg-cream px-5 py-2 text-xs text-ink uppercase disabled:opacity-50"
+                className="bg-cream px-5 py-2 text-xs text-ink disabled:opacity-50"
               >
                 {uploadsActive ? "Wait for uploads…" : saving ? "Saving..." : "Save"}
               </button>

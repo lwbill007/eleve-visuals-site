@@ -38,7 +38,7 @@ export default async function SessionApplyPage({
   return (
     <>
       <SessionApplicationHero volume={volume} />
-      <section className="section-padding bg-ink">
+      <section className="theme-light section-padding bg-ink text-cream">
         <div className="container-narrow">
           <SessionApplicationWizard
             volume={volume}
@@ -48,7 +48,7 @@ export default async function SessionApplyPage({
           />
         </div>
       </section>
-      <VolumeCommercialPaths slug={volume.slug} volumeLabel={`Vol. ${volume.volumeNumber} — ${volume.title}`} tiersEnabled={volume.applicationSettings.tiersEnabled} />
+      <VolumeCommercialPaths slug={volume.slug} tiersEnabled={volume.applicationSettings.tiersEnabled} />
     </>
   );
 }

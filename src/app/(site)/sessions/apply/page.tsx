@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 export default async function SessionsApplyPage() {
   const open = await getOpenSessionVolume();
   if (open) redirect(`/sessions/${open.slug}/apply`);
-  redirect("/sessions");
+  redirect("/originals/sessions");
 }

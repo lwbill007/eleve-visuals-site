@@ -373,7 +373,7 @@ export function GalleryUpload({
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 200px"
                 />
                 {coverImage === src && (
-                  <span className="absolute top-2 left-2 bg-accent px-2 py-1 text-[10px] tracking-wide text-ink uppercase">
+                  <span className="absolute top-2 left-2 bg-accent px-2 py-1 text-[10px] text-ink ">
                     Cover
                   </span>
                 )}
@@ -567,7 +567,7 @@ function UploadProgressBar({ percent, label }: UploadProgressState) {
 
   return (
     <div
-      className="mt-3 rounded border border-accent/30 bg-charcoal/60 p-4"
+      className="mt-3 border border-accent/30 bg-charcoal/60 p-4"
       role="progressbar"
       aria-valuenow={displayPercent}
       aria-valuemin={0}
@@ -1210,7 +1210,7 @@ export function SaveBar({
           if (!uploadsActive) onSave();
         }}
         disabled={saving || uploadsActive}
-        className="admin-touch-btn bg-cream tracking-[0.15em] text-ink uppercase disabled:opacity-50 sm:px-6"
+        className="admin-touch-btn bg-cream text-ink disabled:opacity-50 sm:px-6"
       >
         {uploadsActive ? "Wait for uploads…" : saving ? "Saving..." : "Save Changes"}
       </button>

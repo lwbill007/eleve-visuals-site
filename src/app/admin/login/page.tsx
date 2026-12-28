@@ -59,24 +59,24 @@ export default function AdminLoginPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-5">
+      <div className="theme-light flex min-h-screen items-center justify-center bg-ink px-5 text-cream">
         <p className="text-sm text-fog">Checking session...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-5">
+    <div className="theme-light flex min-h-screen items-center justify-center bg-ink px-5 text-cream">
       <div className="w-full max-w-sm">
-        <div className="mb-10 text-center">
-          <h1 className="font-display text-3xl text-cream">ÉLEVÉ Admin</h1>
+        <div className="mb-10">
+          <h1 className="font-display text-7xl leading-none tracking-tight">ÉLEVÉ</h1>
           <p className="mt-2 text-sm text-fog">Sign in to manage your site</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label htmlFor="password" className="mb-2 block text-sm text-cream-dim">
-              Admin Password
+              Password
             </label>
             <input
               id="password"
@@ -94,9 +94,9 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-cream py-3.5 text-xs tracking-[0.15em] text-ink uppercase disabled:opacity-50"
+            className="w-full bg-cream py-3.5 text-xs text-ink disabled:opacity-50"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
       </div>

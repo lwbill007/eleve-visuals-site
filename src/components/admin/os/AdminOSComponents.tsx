@@ -18,7 +18,7 @@ export function AdminMetricCard({
 }) {
   const inner = (
     <>
-      <p className="text-[0.65rem] tracking-[0.16em] text-muted uppercase">{label}</p>
+      <p className="text-xs text-muted ">{label}</p>
       <p className="mt-2 font-display text-3xl text-cream sm:text-4xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-fog">{hint}</p>}
       {delta != null && (
@@ -30,7 +30,7 @@ export function AdminMetricCard({
   );
 
   const classes = cn(
-    "rounded-xl border border-stone/25 bg-charcoal/20 p-5 transition-all duration-300 hover:border-accent/35 hover:bg-charcoal/40",
+    " border border-stone/25 bg-charcoal/20 p-5 transition-all duration-300 hover:border-accent/35 hover:bg-charcoal/40",
     className
   );
 
@@ -46,22 +46,19 @@ export function AdminMetricCard({
 }
 
 export function AdminPageHeader({
-  eyebrow,
   title,
   description,
   action,
 }: {
-  eyebrow?: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between lg:mb-10">
       <div className="min-w-0">
-        {eyebrow && <p className="label-caps text-accent">{eyebrow}</p>}
-        <h2 className="font-display text-3xl text-cream sm:text-4xl">{title}</h2>
-        {description && <p className="mt-2 max-w-2xl text-sm text-fog">{description}</p>}
+        <h1 className="font-display text-5xl leading-none tracking-tight break-words text-cream lg:text-7xl">{title}</h1>
+        {description && <p className="mt-4 max-w-2xl text-fog">{description}</p>}
       </div>
       {action}
     </div>
@@ -80,11 +77,11 @@ export function AdminPanel({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-xl border border-stone/25 bg-charcoal/10 p-5 sm:p-6", className)}>
+    <section className={cn("border-t border-cream pt-5 pb-8", className)}>
       {(title || subtitle) && (
         <header className="mb-5">
-          {title && <h3 className="font-display text-xl text-cream">{title}</h3>}
-          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+          {title && <h2 className="font-display text-3xl text-cream">{title}</h2>}
+          {subtitle && <p className="mt-1 text-sm text-fog">{subtitle}</p>}
         </header>
       )}
       {children}
@@ -94,7 +91,7 @@ export function AdminPanel({
 
 export function AdminEmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-stone/30 px-6 py-12 text-center">
+    <div className=" border border-dashed border-stone/30 px-6 py-12 text-center">
       <p className="font-display text-xl text-cream-dim">{title}</p>
       <p className="mt-2 text-sm text-muted">{description}</p>
     </div>
@@ -138,7 +135,7 @@ export function AdminBarChart({
                 )}
                 title={String(value)}
               />
-              <span className="pointer-events-none w-full truncate text-center text-[0.6rem] tracking-wide text-muted uppercase">
+              <span className="pointer-events-none w-full truncate text-center text-xs text-muted ">
                 {String(point[labelKey])}
               </span>
             </div>
@@ -172,7 +169,7 @@ export function AdminActivityFeed({
           <Link
             href={item.href}
             className={cn(
-              "flex items-center justify-between gap-4 rounded-lg border px-4 py-3 transition-colors hover:bg-charcoal/30",
+              "flex items-center justify-between gap-4 border px-4 py-3 transition-colors hover:bg-charcoal/30",
               item.read === false ? "border-accent/30 bg-accent/5" : "border-stone/20"
             )}
           >
@@ -203,7 +200,7 @@ export function AdminStatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex rounded-full border px-2.5 py-0.5 text-[0.65rem] tracking-[0.12em] uppercase",
+        "inline-flex rounded-full border px-2.5 py-0.5 text-xs ",
         colors[status] ?? "border-stone/40 text-fog"
       )}
     >

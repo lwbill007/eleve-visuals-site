@@ -147,7 +147,7 @@ export function CastManager({ volumeId }: { volumeId: string }) {
           <button
             type="button"
             onClick={() => setEditing(emptyMember())}
-            className="admin-touch-btn-compact shrink-0 border border-cream/40 text-cream uppercase"
+            className="admin-touch-btn-compact shrink-0 border border-cream/40 text-cream "
           >
             Add member
           </button>
@@ -166,7 +166,7 @@ export function CastManager({ volumeId }: { volumeId: string }) {
               className="flex flex-wrap items-center gap-x-3 gap-y-2 border border-stone/30 bg-charcoal/40 p-3"
             >
               <span className="cursor-grab text-fog" aria-hidden>⠿</span>
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-charcoal">
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden bg-charcoal">
                 {m.profilePhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={m.profilePhoto} alt="" className="h-full w-full object-cover" />
@@ -272,7 +272,7 @@ export function CastManager({ volumeId }: { volumeId: string }) {
             onChange={(imgs) => set("additionalPhotos", imgs)}
           />
 
-          <div className="rounded border border-stone/30 p-4">
+          <div className=" border border-stone/30 p-4">
             <p className="mb-2 text-sm text-cream-dim">Alumni &amp; Network</p>
             <div className="flex flex-wrap gap-4">
               <label className="flex items-center gap-2 text-sm text-fog">
@@ -319,7 +319,7 @@ export function CastManager({ volumeId }: { volumeId: string }) {
             </div>
           </div>
 
-          <div className="rounded border border-stone/30 p-4">
+          <div className=" border border-stone/30 p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm text-cream-dim">Awards</p>
               <button
@@ -392,14 +392,14 @@ export function CastManager({ volumeId }: { volumeId: string }) {
               type="button"
               onClick={saveMember}
               disabled={saving}
-              className="admin-touch-btn bg-cream tracking-[0.15em] text-ink uppercase disabled:opacity-50 sm:px-6"
+              className="admin-touch-btn bg-cream text-ink disabled:opacity-50 sm:px-6"
             >
               {saving ? "Saving..." : "Save Member"}
             </button>
             <button
               type="button"
               onClick={() => setEditing(null)}
-              className="admin-touch-btn border border-stone tracking-[0.15em] text-fog uppercase sm:px-6"
+              className="admin-touch-btn border border-stone text-fog sm:px-6"
             >
               Cancel
             </button>

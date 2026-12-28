@@ -50,7 +50,7 @@ jobs:
 
       - run: npx tsc --noEmit
 
-      - run: npm run verify:truth
+      - run: npm run test:admin-truth-security
 
       - run: npm run build
 

@@ -232,10 +232,57 @@
   }
 }
 
+/* The admin works on a light page. Its screens use the same colour names as the site,
+   so swapping the values here turns all of them light at once. */
+.theme-light {
+  --color-ink: #f7f5f1;
+  --color-ink-soft: #f1eee8;
+  --color-charcoal: #ebe7df;
+  --color-stone: #cbc4b7;
+  --color-muted: #6b665d;
+  --color-fog: #57534b;
+  --color-cream: #0a0a0a;
+  --color-cream-dim: #26241f;
+  --color-accent: #c3b390;
+  --color-accent-dim: #8a7d66;
+  --color-red-300: #a32020;
+  --color-red-400: #a32020;
+  --color-amber-200: #7a4d00;
+  --color-amber-300: #7a4d00;
+  --color-amber-400: #8a5a00;
+  --color-emerald-300: #1d6144;
+  --color-emerald-400: #1d6144;
+  --color-blue-300: #1f4f8f;
+  --color-sky-300: #1f4f8f;
+  --color-purple-300: #5b3a8c;
+  --color-teal-300: #17605c;
+  --color-pink-300: #96325f;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  color-scheme: light;
+}
+
+/* Gold is a fill in the admin; as text or a link it is dark with a gold underline. */
+.theme-light .text-accent {
+  color: var(--color-cream);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.theme-light :focus-visible {
+  outline-color: #0a0a0a;
+}
+
 /* Form styles */
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.8);
   cursor: pointer;
+}
+
+.theme-light input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
 }
 
 input,

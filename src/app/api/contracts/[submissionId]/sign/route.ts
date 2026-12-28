@@ -8,7 +8,6 @@ import { putPrivateBlob, isPrivateBlobStorageConfigured } from "@/lib/private-bl
 import { getBookingTerms, getSiteConfig } from "@/lib/content";
 import { estimateSubmissionValue } from "@/lib/estimate-budget";
 import { sendEmail, contractSignedEmail } from "@/lib/email";
-import { invalidateIntelligenceCaches } from "@/lib/ai/cognitive/cache";
 
 const signSchema = z.object({
   token: z.string().min(10),
@@ -123,7 +122,6 @@ export async function POST(
   if (!signResult) {
     return NextResponse.json({ error: "This contract has already been signed." }, { status: 409 });
   }
-  void invalidateIntelligenceCaches().catch(() => {});
 
   const clientEmail = submission.contactEmail || asString(data.email);
   const clientName = asString(data.fullName) || "Client";

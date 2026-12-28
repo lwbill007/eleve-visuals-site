@@ -422,7 +422,7 @@ export function SessionApplicationWizard({
     <div className="relative">
       <SessionApplicationProgress currentStep={step} />
       {autosaved && (
-        <p className="mb-4 text-center text-xs text-muted" aria-live="polite">
+        <p className="mb-4 text-sm text-muted" aria-live="polite">
           Progress saved
         </p>
       )}
@@ -437,7 +437,7 @@ export function SessionApplicationWizard({
         >
           {step === 1 && (
             <div className="space-y-6">
-              <h2 className="headline-md">Personal Information</h2>
+              <h2 className="display-lg">Personal Information</h2>
               <div className="grid gap-6 md:grid-cols-2">
                 <FormField name="fullName" label="Full Name" required error={errors.fullName}>
                   <TextInput value={data.fullName} onChange={(e) => update("fullName", e.target.value)} error={!!errors.fullName} />
@@ -463,8 +463,8 @@ export function SessionApplicationWizard({
 
           {step === 2 && (
             <div className="space-y-6">
-              <h2 className="headline-md">Creative Profile</h2>
-              <p className="text-sm text-fog">Select every role that describes how you would contribute to this production.</p>
+              <h2 className="display-lg">Creative Profile</h2>
+              <p className="text-fog">Select every role that describes how you would contribute to this production.</p>
               <SelectableGrid
                 options={[...SESSION_APPLICATION_ROLES]}
                 selected={data.roles}
@@ -474,8 +474,8 @@ export function SessionApplicationWizard({
               />
               {errors.roles && <p className="field-error">{errors.roles}</p>}
               {roleFields.length > 0 && (
-                <div className="space-y-6 border-t border-stone/30 pt-8">
-                  <h3 className="text-xs tracking-[0.2em] text-fog uppercase">About your role</h3>
+                <div className="space-y-6 border-t border-cream pt-8">
+                  <h3 className="text-fog">About your role</h3>
                   {roleFields.map((field) => {
                     const value = data.roleDetails[field.id] ?? "";
                     const showError = Boolean(errors.roleDetails) && field.required && !value.trim();
@@ -539,14 +539,14 @@ export function SessionApplicationWizard({
 
           {step === 3 && (
             <div className="space-y-8">
-              <h2 className="headline-md">Portfolio</h2>
+              <h2 className="display-lg">Portfolio</h2>
               <div>
-                <p className="mb-4 text-sm text-fog">
+                <p className="mb-4 text-fog">
                   {portfolioRequired
                     ? `Upload up to ${MAX_PORTFOLIO_UPLOADS} images or provide a portfolio URL.`
                     : `Optional for this volume. New faces are welcome. Upload up to ${MAX_PORTFOLIO_UPLOADS} images or share a link if you have one.`}
                 </p>
-                <label className="inline-flex min-h-11 cursor-pointer items-center border border-stone/50 px-5 py-3 text-xs tracking-wide text-fog uppercase hover:border-cream/40">
+                <label className="inline-flex min-h-11 cursor-pointer items-center border border-stone/50 px-5 py-3 text-fog hover:border-cream/40">
                   {uploading ? "Uploading..." : "Upload images"}
                   <input
                     type="file"
@@ -572,7 +572,7 @@ export function SessionApplicationWizard({
                         <button
                           type="button"
                           onClick={() => update("portfolioImages", data.portfolioImages.filter((u) => u !== url))}
-                          className="absolute inset-x-0 bottom-0 flex min-h-9 items-center justify-center bg-ink/80 py-1.5 text-[0.65rem] tracking-wide text-fog uppercase hover:bg-ink/90 hover:text-cream"
+                          className="absolute inset-x-0 bottom-0 flex min-h-9 items-center justify-center bg-ink/80 py-1.5 text-fog hover:bg-ink/90 hover:text-cream"
                         >
                           Remove
                         </button>
@@ -604,7 +604,7 @@ export function SessionApplicationWizard({
 
           {step === 4 && (
             <div className="space-y-8">
-              <h2 className="headline-md">Session Questions</h2>
+              <h2 className="display-lg">Session Questions</h2>
               {settings.questions.map((q) => (
                 <FormField key={q.id} name={q.id} label={q.label} required={q.required} error={errors.questionAnswers}>
                   <TextArea
@@ -621,7 +621,7 @@ export function SessionApplicationWizard({
 
           {step === 5 && (
             <div className="space-y-6">
-              <h2 className="headline-md">Logistics</h2>
+              <h2 className="display-lg">Logistics</h2>
               <CheckboxField
                 name="availabilityConfirm"
                 checked={data.availabilityConfirm}
@@ -663,12 +663,12 @@ export function SessionApplicationWizard({
 
           {step === 6 && (
             <div className="space-y-6">
-              <h2 className="headline-md">Agreements</h2>
+              <h2 className="display-lg">Agreements</h2>
               <section
                 aria-labelledby="collaboration-terms-title"
                 className="space-y-3 border border-stone/40 p-5 md:p-6"
               >
-                <h3 id="collaboration-terms-title" className="text-xs tracking-[0.2em] text-fog uppercase">
+                <h3 id="collaboration-terms-title" className="text-fog">
                   Collaboration terms · {volume.title}
                 </h3>
                 <ul className="space-y-2 text-sm leading-relaxed text-cream/85">
@@ -683,7 +683,7 @@ export function SessionApplicationWizard({
                       </li>
                     ))}
                 </ul>
-                <p className="text-xs leading-relaxed text-fog">
+                <p className="text-sm leading-relaxed text-fog">
                   Your details are used only to review this application and contact you about it. See the{" "}
                   <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-4 hover:text-cream">
                     privacy policy
@@ -693,7 +693,7 @@ export function SessionApplicationWizard({
               </section>
               {showTiers && (
                 <section aria-labelledby="experience-summary-title" className="space-y-2 border border-stone/40 p-5 md:p-6">
-                  <h3 id="experience-summary-title" className="text-xs tracking-[0.2em] text-fog uppercase">
+                  <h3 id="experience-summary-title" className="text-fog">
                     Portrait Experience
                   </h3>
                   <p className="text-sm text-cream/85">
@@ -701,7 +701,7 @@ export function SessionApplicationWizard({
                       ? `Your preference: ${getVolTier(data.experiencePreference)!.name} · ${formatVolPrice(getVolTier(data.experiencePreference)!.price)} (non-binding)`
                       : "No preference. You can decide after selection or stay on Free."}
                   </p>
-                  <ul className="space-y-1 text-xs leading-relaxed text-fog">
+                  <ul className="space-y-1 text-sm leading-relaxed text-fog">
                     {volApplyRules(settings.paymentDeadlineHours).map((rule) => (
                       <li key={rule}>{rule}</li>
                     ))}
@@ -759,19 +759,19 @@ export function SessionApplicationWizard({
       </AnimatePresence>
 
       {formError && (
-        <p className="mt-6 text-sm text-red-300" role="alert" aria-live="assertive">
+        <p className="field-error mt-6 text-lg" role="alert" aria-live="assertive">
           {formError}
         </p>
       )}
 
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-stone/30 pt-8">
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-cream pt-8">
         {step > 1 ? (
           <button
             type="button"
             onClick={goBack}
-            className="inline-flex min-h-11 items-center text-sm text-fog hover:text-cream"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
           >
-            ← Back
+            Back
           </button>
         ) : (
           <span />
@@ -780,7 +780,7 @@ export function SessionApplicationWizard({
           <button
             type="button"
             onClick={goNext}
-            className="inline-flex min-h-12 items-center bg-cream px-8 py-3 text-xs tracking-[0.15em] text-ink uppercase"
+            className="inline-flex min-h-14 items-center bg-cream px-9 text-ink hover:bg-cream-dim"
           >
             Continue
           </button>
@@ -789,7 +789,7 @@ export function SessionApplicationWizard({
             type="button"
             onClick={() => void handleSubmit()}
             disabled={loading || !spam.canSubmit()}
-            className="inline-flex min-h-12 items-center bg-cream px-8 py-3 text-xs tracking-[0.15em] text-ink uppercase disabled:opacity-50"
+            className="inline-flex min-h-14 items-center bg-cream px-9 text-ink hover:bg-cream-dim disabled:opacity-50"
           >
             {loading ? "Submitting..." : "Submit Application"}
           </button>

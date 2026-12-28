@@ -27,16 +27,16 @@ export function SelectableCard({
           ? "min-h-[7.5rem] flex-col justify-end border px-5 py-5"
           : "min-h-12 items-center border px-4 py-3 text-sm break-words",
         selected
-          ? "border-accent/60 bg-accent/10 text-cream shadow-[0_0_0_1px_rgba(184,168,138,0.2)]"
-          : "border-stone/40 bg-charcoal/30 text-fog hover:border-stone/70 hover:bg-charcoal/50",
+          ? "border-cream bg-cream text-ink"
+          : "border-stone hover:border-cream",
         className
       )}
       style={{ transitionTimingFunction: "var(--ease-out-expo)" }}
       aria-pressed={selected}
     >
-      <span className={cn(large && "font-display text-xl text-cream")}>{label}</span>
+      <span className={cn(large && "font-display text-xl")}>{label}</span>
       {description && (
-        <span className="mt-2 text-xs leading-relaxed text-muted">{description}</span>
+        <span className="mt-2 text-sm leading-relaxed">{description}</span>
       )}
     </button>
   );

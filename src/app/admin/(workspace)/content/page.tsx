@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-fetch";
+import { AdminPageHeader } from "@/components/admin/os/AdminOSComponents";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
   AdminField,
@@ -135,13 +136,14 @@ export default function AdminContentPage() {
 
   return (
     <AdminShell title="Page Copy & Forms">
+      <AdminPageHeader title="Other wording" description="Questions and answers, booking terms, shared text." />
       <div className="mb-8 flex flex-wrap gap-2 border-b border-stone/30 pb-4">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-2 text-xs tracking-[0.1em] uppercase ${
+            className={`px-3 py-2 text-xs ${
               tab === t.id ? "bg-charcoal text-cream" : "text-fog hover:text-cream"
             }`}
           >

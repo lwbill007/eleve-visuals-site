@@ -35,7 +35,7 @@ test("a production goes from admin to the site, takes a casting application, and
   await expect(page.getByRole("heading", { name: "Casting Applications" }).first()).toBeVisible();
   await page.getByRole("button", { name: "View", exact: true }).first().click();
   await expect(page.getByText(title).first()).toBeVisible();
-  await page.getByLabel("Casting application status").first().selectOption("shortlisted");
+  await page.getByLabel(/^Stage for /).first().selectOption("shortlisted");
   await expect(page.getByText("Status updated.")).toBeVisible();
 
   await page.goto("/admin/originals");

@@ -53,7 +53,6 @@ export default async function VolExperiencePage() {
   return (
     <>
       <PageHero
-        eyebrow={`ÉLEVÉ VOL. · Vol. ${volume.volumeNumber} — ${volume.title}`}
         headline="Portrait Experiences"
         subheadline="Everyone applies free and is cast on the concept alone. If you're selected, choose how much of the production you take home."
         compact
@@ -67,8 +66,8 @@ export default async function VolExperiencePage() {
           <ul className="grid gap-px border border-stone/30 bg-stone/30 sm:grid-cols-2 lg:grid-cols-5">
             {tiers.map((tier) => (
               <li key={tier.id} className="flex flex-col bg-ink p-6">
-                <p className="text-[0.6rem] tracking-[0.28em] text-fog uppercase">
-                  {String(VOL_TIERS.indexOf(tier) + 1).padStart(2, "0")} · {tier.tagline}
+                <p className="text-sm text-fog">
+                  {tier.tagline}
                 </p>
                 <h3 className="mt-4 font-display text-3xl text-cream">{tier.name}</h3>
                 <p className="mt-2 text-2xl text-cream">{formatVolPrice(tier.price)}</p>
@@ -79,7 +78,7 @@ export default async function VolExperiencePage() {
                     ["Delivery (business days)", tier.deliveryBusinessDays],
                   ].map(([label, value]) => (
                     <div key={label} className="flex items-baseline justify-between gap-3">
-                      <dt className="text-[0.6rem] tracking-[0.16em] text-muted uppercase">{label}</dt>
+                      <dt className="text-sm text-muted">{label}</dt>
                       <dd className="text-cream">{value}</dd>
                     </div>
                   ))}
@@ -107,7 +106,7 @@ export default async function VolExperiencePage() {
 
           <div className="mt-16 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-              <caption className="mb-4 text-left text-xs tracking-[0.2em] text-fog uppercase">Full comparison</caption>
+              <caption className="mb-4 text-left text-sm text-fog">Full comparison</caption>
               <thead>
                 <tr className="border-b border-stone/40">
                   <th scope="col" className="py-3 pr-4 font-normal text-muted">
@@ -116,7 +115,7 @@ export default async function VolExperiencePage() {
                   {tiers.map((tier) => (
                     <th key={tier.id} scope="col" className="px-3 py-3 font-normal text-cream">
                       {tier.name}
-                      <span className="block text-xs text-fog">{formatVolPrice(tier.price)}</span>
+                      <span className="block text-sm text-fog">{formatVolPrice(tier.price)}</span>
                     </th>
                   ))}
                 </tr>
@@ -143,13 +142,13 @@ export default async function VolExperiencePage() {
       <section className="section-padding border-t border-stone/30 bg-ink" aria-labelledby="finishing-title">
         <div className="container-wide grid gap-12 md:grid-cols-2">
           <div>
-            <h2 id="finishing-title" className="headline-md">
+            <h2 id="finishing-title" className="display-lg">
               Finishing levels
             </h2>
             <dl className="mt-8 space-y-5">
               {VOL_FINISHING_LEVELS.map((level) => (
                 <div key={level.name}>
-                  <dt className="text-xs tracking-[0.2em] text-cream uppercase">{level.name}</dt>
+                  <dt className="text-sm text-cream">{level.name}</dt>
                   <dd className="mt-1 text-sm leading-relaxed text-fog">{level.detail}</dd>
                 </div>
               ))}
@@ -157,7 +156,7 @@ export default async function VolExperiencePage() {
           </div>
           <div className="space-y-10">
             <div>
-              <h2 className="headline-md">Every experience includes</h2>
+              <h2 className="display-lg">Every experience includes</h2>
               <ul className="mt-6 space-y-2 text-sm leading-relaxed text-fog">
                 {VOL_ALWAYS_INCLUDED.map((item) => (
                   <li key={item}>{item}</li>
@@ -165,7 +164,7 @@ export default async function VolExperiencePage() {
               </ul>
             </div>
             <div>
-              <h2 className="headline-md">No experience includes</h2>
+              <h2 className="display-lg">No experience includes</h2>
               <ul className="mt-6 space-y-2 text-sm leading-relaxed text-fog">
                 {VOL_NEVER_INCLUDED.map((item) => (
                   <li key={item}>{item}</li>
@@ -178,13 +177,13 @@ export default async function VolExperiencePage() {
 
       <section className="section-padding border-t border-stone/30 bg-ink" aria-labelledby="policies-title">
         <div className="container-narrow">
-          <h2 id="policies-title" className="headline-md">
+          <h2 id="policies-title" className="display-lg">
             How it works
           </h2>
           <dl className="mt-8 space-y-6">
             {volPolicies(volume.applicationSettings.paymentDeadlineHours).map((policy) => (
               <div key={policy.title}>
-                <dt className="text-xs tracking-[0.2em] text-cream uppercase">{policy.title}</dt>
+                <dt className="text-sm text-cream">{policy.title}</dt>
                 <dd className="mt-2 text-sm leading-relaxed text-fog">{policy.body}</dd>
               </div>
             ))}
@@ -197,14 +196,14 @@ export default async function VolExperiencePage() {
             {applyOpen ? (
               <Link
                 href={`/sessions/${volume.slug}/apply`}
-                className="inline-flex min-h-12 items-center justify-center bg-cream px-8 text-xs tracking-[0.15em] text-ink uppercase"
+                className="inline-flex min-h-14 items-center justify-center bg-cream px-8 text-sm text-ink"
               >
-                Apply free for Vol. {volume.volumeNumber}
+                Apply free for {volume.title}
               </Link>
             ) : null}
             <Link
               href={`/originals/${volume.slug}`}
-              className="inline-flex min-h-12 items-center justify-center border border-stone/50 px-8 text-xs tracking-[0.15em] text-fog uppercase hover:text-cream"
+              className="inline-flex min-h-14 items-center justify-center border border-stone/50 px-8 text-sm text-fog hover:text-cream"
             >
               About {volume.title}
             </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { adminFetch } from "@/lib/admin-fetch";
 import { AdminPreviewImage } from "@/components/admin/AdminPreviewImage";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -19,13 +19,7 @@ import { useUploadsActive } from "@/lib/upload-tracker";
 import { saveAdminContent } from "@/lib/admin-save";
 import { DEFAULT_PORTFOLIO_PAGE } from "@/lib/defaults";
 import { PORTFOLIO_CATEGORIES, type AspectRatio, type PortfolioItemDTO, type PortfolioPageContent } from "@/lib/types";
-import { PortfolioAssistantPanel } from "@/components/admin/ai/PortfolioAssistantPanel";
-import { AskAIButton } from "@/components/admin/ai/AskAIPanel";
-import { useSetAIPage } from "@/components/admin/ai/AIContextProvider";
-import { OsCapabilityGrid, type OsCapability } from "@/components/admin/os/OsCapabilityGrid";
 import { WorkspaceChrome, WorkspaceEmpty, WorkspaceError } from "@/components/admin/os/WorkspaceFrame";
-import { METRIC_OWNERS } from "@/lib/ai/platform/metric-owners";
-import { osEyebrow } from "@/lib/ai/platform/os-systems";
 import { resolvePortfolioCoverImage } from "@/lib/portfolio-utils";
 import { suggestPortfolioSeo } from "@/lib/seo/portfolio-seo";
 import { confirmNamedDestructive } from "@/lib/admin-confirm";
@@ -73,8 +67,6 @@ export default function AdminPortfolioPage() {
   const uploadsActive = useUploadsActive();
   const [message, setMessage] = useState("");
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-
-  useSetAIPage("portfolio", editing?.id ? { projectId: editing.id, title: editing.title } : undefined);
 
   async function load() {
     try {
@@ -175,118 +167,14 @@ export default function AdminPortfolioPage() {
     if (res.ok) load();
   }
 
-  const hasProjects = items.length > 0;
-  const attributionCapabilities: OsCapability[] = useMemo(() => {
-    const analytics = METRIC_OWNERS.analytics;
-    const bookings = METRIC_OWNERS.bookings;
-    const finance = METRIC_OWNERS.financial_center;
-    return [
-      {
-        id: "views",
-        label: "Project views",
-        status: "planned",
-        summary: "Per-project view counts are owned by Analytics — not recalculated here.",
-        href: "/admin/analytics",
-        missing: {
-          label: "Project views",
-          reason: "No project-level view attribution on Portfolio",
-          required: ["Analytics events on /portfolio/*", "Project slug mapping"],
-          confidence: 0,
-          unlockAfter: "Unlock after Analytics attributes pageviews to projects",
-          owner: analytics,
-          unlockHref: "/admin/analytics",
-        },
-      },
-      {
-        id: "traffic",
-        label: "Traffic",
-        status: "planned",
-        summary: "Traffic is Analytics SSoT. This page does not duplicate charts.",
-        href: "/admin/analytics",
-        missing: {
-          label: "Portfolio traffic",
-          reason: "Traffic charts live only in Analytics",
-          required: ["Analytics collector", "Portfolio path filters"],
-          confidence: 0,
-          unlockAfter: "Open Analytics for traffic — never invent counts here",
-          owner: analytics,
-          unlockHref: "/admin/analytics",
-        },
-      },
-      {
-        id: "inquiries",
-        label: "Inquiries",
-        status: "planned",
-        summary: "Inquiry attribution from portfolio → booking is not linked per project yet.",
-        href: "/admin/submissions?type=booking",
-        missing: {
-          label: "Project inquiries",
-          reason: "No portfolio project → inquiry attribution",
-          required: ["UTM or referrer from project pages", "Submission linkage"],
-          confidence: 0,
-          unlockAfter: "Unlock after inquiry attribution to projects",
-          owner: bookings,
-          unlockHref: "/admin/submissions?type=booking",
-        },
-      },
-      {
-        id: "revenue",
-        label: "Revenue attribution",
-        status: "planned",
-        summary: "Revenue is owned by Financial Center — never invent project ROI here.",
-        href: "/admin/financial",
-        missing: {
-          label: "Project revenue",
-          reason: "No Payment ↔ Portfolio project attribution",
-          required: ["Succeeded Payment rows", "Project linked to settlement"],
-          confidence: 0,
-          unlockAfter: "Unlock after Financial Center attributes cash to projects",
-          owner: finance,
-          unlockHref: "/admin/financial",
-        },
-      },
-      {
-        id: "catalog",
-        label: "Project catalog",
-        status: hasProjects ? "live" : "planned",
-        summary: hasProjects
-          ? `${items.length} project${items.length === 1 ? "" : "s"} in the catalog.`
-          : "Add a project to start the portfolio catalog.",
-        missing: hasProjects
-          ? undefined
-          : {
-              label: "Project catalog",
-              reason: "No portfolio projects yet",
-              required: ["Portfolio item created", "Published when ready"],
-              confidence: 0,
-              unlockAfter: "Unlock after adding the first project",
-              owner: analytics,
-              unlockHref: "/admin/portfolio",
-            },
-      },
-    ];
-  }, [hasProjects, items.length]);
 
   return (
     <AdminShell title="Portfolio">
       <WorkspaceChrome
-        eyebrow={osEyebrow("create", "Which work drives business?")}
         title="Portfolio"
-        description="Views → inquiries → revenue attribution per project. Catalog editing is live; attribution stays MissingMetric until Analytics and Financial Center can verify."
-        extra={<AskAIButton />}
-        related={[
-          { label: "Media", href: "/admin/media", desc: "Where is the asset?" },
-          { label: "Analytics", href: "/admin/analytics", desc: "What is traffic doing?" },
-          { label: "Financial Center", href: "/admin/financial", desc: "Where is the money?" },
-          { label: "Marketing", href: "/admin/marketing", desc: "What campaigns should run?" },
-        ]}
+        description="The projects on your Work page."
       >
-      <OsCapabilityGrid
-        className="mb-8"
-        title="Business attribution"
-        subtitle="Never invent views, traffic, inquiries, or revenue on this page."
-        capabilities={attributionCapabilities}
-      />
+      
       <div className="mb-6 -mx-4 flex gap-2 overflow-x-auto border-b border-stone/30 px-4 pb-px sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
         {TABS.map((t) => (
           <button
@@ -455,7 +343,7 @@ export default function AdminPortfolioPage() {
                 setValidationErrors({});
                 setEditing(emptyItem());
               }}
-              className="admin-touch-btn bg-cream tracking-[0.15em] text-ink uppercase sm:w-auto"
+              className="admin-touch-btn bg-cream text-ink sm:w-auto"
             >
               Add Project
             </button>
@@ -657,7 +545,7 @@ export default function AdminPortfolioPage() {
                     />
                     <button
                       type="button"
-                      className="shrink-0 border border-stone/50 px-3 py-2 text-xs tracking-wide text-fog uppercase hover:border-cream/40 hover:text-cream"
+                      className="shrink-0 border border-stone/50 px-3 py-2 text-xs text-fog hover:border-cream/40 hover:text-cream"
                       onClick={() => {
                         const suggested = suggestPortfolioSeo({
                           title: editing.title || "Untitled",
@@ -731,21 +619,21 @@ export default function AdminPortfolioPage() {
                   type="button"
                   onClick={saveProject}
                   disabled={saving || uploadsActive}
-                  className="admin-touch-btn bg-cream text-ink uppercase disabled:opacity-50 sm:w-auto"
+                  className="admin-touch-btn bg-cream text-ink disabled:opacity-50 sm:w-auto"
                 >
                   {uploadsActive ? "Wait for uploads…" : saving ? "Saving..." : "Save Project"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="admin-touch-btn border border-stone text-fog uppercase sm:w-auto"
+                  className="admin-touch-btn border border-stone text-fog sm:w-auto"
                 >
                   Cancel
                 </button>
               </div>
               {editing.id && (
                 <div className="mt-6 border-t border-stone/20 pt-6">
-                  <PortfolioAssistantPanel portfolioId={editing.id} />
+                  
                 </div>
               )}
             </div>

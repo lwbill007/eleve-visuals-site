@@ -1,41 +1,26 @@
-"use client";
-
-import { cn } from "@/lib/utils";
 import { BOOKING_STEPS } from "@/lib/booking";
+import { cn } from "@/lib/utils";
 
 export function BookingProgress({ currentStep }: { currentStep: number }) {
-  const pct = Math.round((currentStep / BOOKING_STEPS.length) * 100);
+  const label = BOOKING_STEPS[currentStep - 1]?.label ?? "";
   return (
     <div
-      className="w-full"
       role="progressbar"
       aria-valuemin={1}
       aria-valuemax={BOOKING_STEPS.length}
       aria-valuenow={currentStep}
-      aria-label={`Step ${currentStep} of ${BOOKING_STEPS.length}: ${BOOKING_STEPS[currentStep - 1]?.label ?? ""}`}
+      aria-label={`Step ${currentStep} of ${BOOKING_STEPS.length}: ${label}`}
     >
-      <div className="mb-3 flex items-center justify-between gap-3 text-xs tracking-[0.15em] text-muted uppercase">
-        <span className="shrink-0">
-          Step {currentStep} of {BOOKING_STEPS.length}
-        </span>
-        <span className="truncate text-right" aria-current="step">
-          {BOOKING_STEPS[currentStep - 1]?.label}
-        </span>
-      </div>
-      <div className="flex gap-1.5">
+      <p className="mb-3 md:hidden">
+        Step {currentStep} of {BOOKING_STEPS.length}: {label}
+      </p>
+      <div className="grid grid-cols-4 gap-2 md:gap-4" aria-hidden>
         {BOOKING_STEPS.map((step) => (
-          <div
-            key={step.id}
-            className={cn(
-              "h-0.5 flex-1 transition-all duration-500",
-              step.id <= currentStep ? "bg-accent" : "bg-stone/40"
-            )}
-            style={{ transitionTimingFunction: "var(--ease-out-expo)" }}
-            aria-hidden
-          />
+          <div key={step.id} className={cn("border-t-4 pt-3", step.id <= currentStep ? "border-cream" : "border-stone text-fog")}>
+            <span className="hidden font-display text-2xl md:block">{step.label}</span>
+          </div>
         ))}
       </div>
-      <span className="sr-only">{pct}% complete</span>
     </div>
   );
 }

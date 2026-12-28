@@ -54,7 +54,7 @@ export function ApplyDock({
             className="flex items-center justify-between gap-4 border border-accent/40 bg-ink/90 px-5 py-3.5 shadow-2xl shadow-black/50 backdrop-blur-md transition-colors duration-300 hover:border-accent sm:gap-6"
           >
             <span className="flex flex-col">
-              <span className="text-[0.6rem] tracking-[0.18em] text-accent uppercase">{note}</span>
+              <span className="text-sm text-accent">{note}</span>
               <span className="text-sm text-cream">Apply for Vol. {volumeNumber}</span>
             </span>
             <span className="text-accent">→</span>

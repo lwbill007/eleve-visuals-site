@@ -5,7 +5,6 @@ import { use, useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { WorkspaceChrome, WorkspaceError } from "@/components/admin/os/WorkspaceFrame";
 import { adminFetch, adminJson } from "@/lib/admin-fetch";
-import { osEyebrow } from "@/lib/ai/platform/os-systems";
 import GalleryUploader from "@/components/admin/galleries/GalleryUploader";
 
 type Photo = { id: string; filename: string; status: string; processingError: string };
@@ -100,7 +99,6 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
   return (
     <AdminShell title={gallery.clientName || gallery.title}>
       <WorkspaceChrome
-        eyebrow={osEyebrow("create", "What did the client receive?")}
         title={gallery.clientName || gallery.title}
         description={`${gallery.title}${gallery.sessionType ? ` · ${gallery.sessionType}` : ""} · ${gallery.status}`}
         onRefresh={load}
@@ -110,7 +108,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
               href={`/gallery/${gallery.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="border border-stone px-5 py-2.5 font-body text-[0.58rem] uppercase tracking-[0.26em] text-cream transition-colors hover:border-accent hover:text-accent"
+              className="border border-stone px-5 py-2.5 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent"
             >
               Preview as client
             </Link>
@@ -119,7 +117,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
                 type="button"
                 disabled={busy}
                 onClick={() => patch({ status: "draft" })}
-                className="border border-stone px-5 py-2.5 font-body text-[0.58rem] uppercase tracking-[0.26em] text-cream transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
+                className="border border-stone px-5 py-2.5 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
               >
                 Unpublish
               </button>
@@ -128,7 +126,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
                 type="button"
                 disabled={busy}
                 onClick={() => patch({ status: "published" })}
-                className="border border-accent px-5 py-2.5 font-body text-[0.58rem] uppercase tracking-[0.26em] text-accent transition-opacity hover:opacity-70 disabled:opacity-40"
+                className="border border-accent px-5 py-2.5 font-body text-xs text-accent transition-opacity hover:opacity-70 disabled:opacity-40"
               >
                 Publish
               </button>
@@ -151,13 +149,13 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section className="mb-12">
-          <h2 className="mb-4 font-body text-[0.58rem] uppercase tracking-[0.28em] text-muted">Sharing</h2>
+          <h2 className="mb-4 font-body text-xs text-muted">Sharing</h2>
           <p className="break-all font-body text-sm text-cream">{url}</p>
           <p className="mt-3 font-body text-xs text-muted">
             {newCode ? (
               <>
                 New access code:{" "}
-                <span className="font-display text-lg tracking-[0.3em] text-accent">{newCode}</span> — shown
+                <span className="font-display text-lg text-accent">{newCode}</span> — shown
                 once.
               </>
             ) : (
@@ -169,7 +167,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
               type="button"
               disabled={busy}
               onClick={() => patch({ regenerateCode: true })}
-              className="border border-stone px-5 py-2.5 font-body text-[0.58rem] uppercase tracking-[0.26em] text-cream transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
+              className="border border-stone px-5 py-2.5 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
             >
               Regenerate code
             </button>
@@ -177,7 +175,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
               type="button"
               disabled={busy}
               onClick={() => patch({ revokeSessions: true })}
-              className="border border-stone px-5 py-2.5 font-body text-[0.58rem] uppercase tracking-[0.26em] text-cream transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
+              className="border border-stone px-5 py-2.5 font-body text-xs text-cream transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
             >
               Revoke all access
             </button>
@@ -185,14 +183,14 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section className="mb-12">
-          <h2 className="mb-4 font-body text-[0.58rem] uppercase tracking-[0.28em] text-muted">
+          <h2 className="mb-4 font-body text-xs text-muted">
             Storage
           </h2>
           {stats.storage ? (
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {Object.entries(stats.storage).map(([variant, bytes]) => (
                 <div key={variant}>
-                  <dt className="font-body text-[0.55rem] uppercase tracking-[0.24em] text-stone">
+                  <dt className="font-body text-xs text-stone">
                     {variant}
                   </dt>
                   <dd className="mt-1 font-body text-sm text-cream">{formatBytes(bytes)}</dd>
@@ -209,7 +207,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
         </section>
 
         <section className="mb-12">
-          <h2 className="mb-4 font-body text-[0.58rem] uppercase tracking-[0.28em] text-muted">
+          <h2 className="mb-4 font-body text-xs text-muted">
             Add photographs
           </h2>
           <GalleryUploader galleryId={gallery.id} />
@@ -217,7 +215,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
 
         {unfinished.length > 0 ? (
           <section>
-            <h2 className="mb-4 font-body text-[0.58rem] uppercase tracking-[0.28em] text-accent">
+            <h2 className="mb-4 font-body text-xs text-accent">
               {unfinished.length} not delivered
             </h2>
             <ul className="space-y-2">
@@ -240,7 +238,7 @@ export default function GalleryDetailPage({ params }: { params: Promise<{ id: st
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="font-body text-[0.55rem] uppercase tracking-[0.24em] text-stone">{label}</p>
+      <p className="font-body text-xs text-stone">{label}</p>
       <p className="mt-2 font-display text-2xl font-light text-cream">{value}</p>
     </div>
   );

@@ -1,12 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { adminFetch } from "@/lib/admin-fetch";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import { AdminPanel } from "@/components/admin/os/AdminOSComponents";
-import { OsCapabilityGrid, type OsCapability } from "@/components/admin/os/OsCapabilityGrid";
 import {
   WorkspaceButton,
   WorkspaceChrome,
@@ -15,8 +13,6 @@ import {
   WorkspaceLoading,
   WorkspaceToolbar,
 } from "@/components/admin/os/WorkspaceFrame";
-import { METRIC_OWNERS } from "@/lib/ai/platform/metric-owners";
-import { cn } from "@/lib/utils";
 
 interface PaymentRow {
   id: string;
@@ -66,7 +62,7 @@ export default function FinancialCenterPage() {
       setStripe(data.stripe);
       setPayments(data.payments ?? []);
     } catch {
-      setError("Could not load Financial Center.");
+      setError("Could not load Payments.");
     } finally {
       setLoading(false);
     }
@@ -103,7 +99,7 @@ export default function FinancialCenterPage() {
       }),
     });
     if (res.ok) {
-      toast("Manual payment recorded as pending reconciliation.");
+      toast("Payment added. Confirm it below once the money is in.");
       setAmount("");
       setEmail("");
       setDesc("");
@@ -118,167 +114,20 @@ export default function FinancialCenterPage() {
       body: JSON.stringify({ paymentId, verificationStatus }),
     });
     if (!res.ok) {
-      toast("Could not reconcile payment.", "error");
+      toast("Could not update that payment.", "error");
       return;
     }
-    toast(verificationStatus === "verified" ? "Payment reconciled." : "Payment rejected.");
+    toast(verificationStatus === "verified" ? "Payment confirmed." : "Payment rejected.");
     void load();
   }
 
-  const owner = METRIC_OWNERS.financial_center;
-  const capabilities: OsCapability[] = [
-    {
-      id: "deposits",
-      label: "Deposits",
-      status: summary?.hasPayments ? "partial" : "planned",
-      summary: summary?.hasPayments
-        ? "Settled Payment rows are live, linked to bookings via Stripe Checkout metadata."
-        : "No settled payments yet — deposit checkout is live via each booking's client link.",
-      missing: summary?.hasPayments
-        ? undefined
-        : {
-            label: "Deposits",
-            reason: "No verified Payment rows for deposit tracking",
-            required: ["Stripe webhook Payment rows", "Booking ↔ payment linkage"],
-            confidence: 0,
-            unlockAfter: "Unlock after first succeeded deposit",
-            owner,
-            unlockHref: "/admin/qa",
-          },
-    },
-    {
-      id: "invoices",
-      label: "Invoices",
-      status: "planned",
-      summary: "Invoice objects are not a first-class store yet.",
-      missing: {
-        label: "Invoices",
-        reason: "No Invoice model in Truth Layer",
-        required: ["Invoice entity", "Status + due dates", "Link to Client + Booking"],
-        confidence: 0,
-        unlockAfter: "Unlock after Invoice schema + sync",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "expenses",
-      label: "Expenses",
-      status: "planned",
-      summary: "Expense ledger not connected.",
-      missing: {
-        label: "Expenses",
-        reason: "Expense tracking not instrumented",
-        required: ["Expense categories", "Receipts or bank import"],
-        confidence: 0,
-        unlockAfter: "Unlock after expense connector",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "cashflow",
-      label: "Cash Flow",
-      status: summary?.hasPayments ? "partial" : "planned",
-      summary: summary?.hasPayments
-        ? "Inflows from Payments Verified. Outflows unknown."
-        : "Cash flow requires settled inflows + expenses.",
-      missing: summary?.hasPayments
-        ? {
-            label: "Cash Flow (complete)",
-            reason: "Outflows / expenses missing — cannot compute net cash",
-            required: ["Expense ledger", "Payout schedule"],
-            confidence: 0,
-            unlockAfter: "Unlock after expenses + payouts",
-            owner,
-            unlockHref: "/admin/qa",
-          }
-        : {
-            label: "Cash Flow",
-            reason: "No verified inflows yet",
-            required: ["Succeeded Payment rows"],
-            confidence: 0,
-            unlockAfter: "Unlock after Payments Verified",
-            owner,
-            unlockHref: "/admin/qa",
-          },
-    },
-    {
-      id: "taxes",
-      label: "Taxes",
-      status: "planned",
-      summary: "Tax estimates require accountant-grade inputs.",
-      missing: {
-        label: "Taxes",
-        reason: "Tax engine not configured — never invent tax liability",
-        required: ["Jurisdiction settings", "Taxable revenue rules"],
-        confidence: 0,
-        unlockAfter: "Unlock after tax settings",
-        owner,
-        unlockHref: "/admin/settings",
-      },
-    },
-    {
-      id: "profit",
-      label: "Profit",
-      status: "planned",
-      summary: "Profit = verified revenue − verified expenses.",
-      missing: {
-        label: "Profit",
-        reason: "Cannot compute without expenses + COGS",
-        required: ["Verified expenses", "Optional COGS per project"],
-        confidence: 0,
-        unlockAfter: "Unlock after expense ledger",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "forecasts",
-      label: "Forecasts",
-      status: "planned",
-      summary: "Cash forecasts labeled AI Prediction only when evidence exists.",
-      missing: {
-        label: "Forecasts",
-        reason: "Insufficient financial history for trustworthy forecast",
-        required: ["3+ months verified payments", "Pipeline conversion rates"],
-        confidence: 0,
-        unlockAfter: "Unlock after financial history threshold",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-    {
-      id: "refunds",
-      label: "Refunds & outstanding",
-      status: "planned",
-      summary: "Refund and AR balances not modeled yet.",
-      missing: {
-        label: "Refunds / Outstanding",
-        reason: "Refund + AR entities missing",
-        required: ["Refund events from Stripe", "Outstanding balance per client"],
-        confidence: 0,
-        unlockAfter: "Unlock after refund webhook + AR model",
-        owner,
-        unlockHref: "/admin/qa",
-      },
-    },
-  ];
-
   return (
-    <AdminShell title="Financial Center">
+    <AdminShell title="Payments">
       <WorkspaceChrome
-        eyebrow="Trust · Where is the money?"
-        title="Financial Center"
-        description="Owns Revenue for ÉLEVÉ OS. Only Stripe-confirmed or reconciled manual payments count as verified settled revenue."
+        title="Payments"
+        description="Money that has actually arrived. Payments you type in count once you confirm them."
         onRefresh={() => void load()}
         refreshing={loading}
-        related={[
-          { label: "Executive QA", href: "/admin/qa", desc: "Connectors" },
-          { label: "Pipeline", href: "/admin/pipeline", desc: "Estimated deals" },
-          { label: "Home", href: "/admin", desc: "Revenue KPIs" },
-          { label: "Timeline", href: "/admin/timeline", desc: "Payment events" },
-        ]}
       >
         {loading && !summary ? (
           <WorkspaceLoading />
@@ -286,86 +135,60 @@ export default function FinancialCenterPage() {
           <WorkspaceError message={error} onRetry={() => void load()} />
         ) : (
           <div className="space-y-10">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <AdminPanel title="Revenue Today">
-                <p className="font-display text-3xl text-cream">
-                  ${summary?.today.toLocaleString() ?? 0}
-                </p>
-                <p className="mt-1 text-[0.65rem] text-muted">
-                  {summary?.hasPayments ? "Payments Verified" : "Unknown until Stripe settles"}
-                </p>
-              </AdminPanel>
-              <AdminPanel title="Revenue MTD">
-                <p className="font-display text-3xl text-cream">
-                  ${summary?.thisMonth.toLocaleString() ?? 0}
-                </p>
-              </AdminPanel>
-              <AdminPanel title="Lifetime settled">
-                <p className="font-display text-3xl text-cream">
-                  ${summary?.total.toLocaleString() ?? 0}
-                </p>
-              </AdminPanel>
-              <AdminPanel title="Stripe">
-                <p
-                  className={cn(
-                    "font-display text-2xl",
-                    stripe?.connected ? "text-emerald-400" : "text-amber-300"
-                  )}
-                >
-                  {stripe?.health ?? "unknown"}
-                </p>
-                <p className="mt-1 text-xs text-fog">
-                  {stripe?.connected
-                    ? "Webhook path ready"
-                    : `Missing: ${(stripe?.missing ?? []).join(", ") || "keys"}`}
-                </p>
-              </AdminPanel>
-            </div>
+            <dl className="grid border-y border-cream sm:grid-cols-3">
+              {(
+                [
+                  ["today", summary?.today],
+                  ["this month", summary?.thisMonth],
+                  ["all time", summary?.total],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse justify-end py-5">
+                  <dt className="mt-1 text-sm text-fog">{label}</dt>
+                  <dd className="font-display text-6xl leading-none">${(value ?? 0).toLocaleString()}</dd>
+                </div>
+              ))}
+            </dl>
 
-            {!summary?.hasPayments && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-fog">
-                No settled payments yet — Command Revenue stays Unknown/Estimated.{" "}
-                <Link href="/admin/qa" className="text-accent hover:underline">
-                  Executive QA →
-                </Link>
-              </div>
-            )}
+            <p className="text-sm">
+              {stripe?.connected
+                ? "Card payments through Stripe are connected."
+                : "Card payments through Stripe are not connected, so only payments you type in show here."}
+            </p>
 
             {(summary?.pendingManualCount ?? 0) > 0 ? (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-fog">
+              <div className=" border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-fog">
                 {summary!.pendingManualCount} manual payment{summary!.pendingManualCount === 1 ? "" : "s"} · $
-                {summary!.pendingManual.toLocaleString()} pending reconciliation and excluded from verified revenue.
+                {summary!.pendingManual.toLocaleString()} waiting for you to confirm.
               </div>
             ) : null}
 
-            <OsCapabilityGrid
-              title="Financial domains"
-              subtitle="Every domain is always visible. Unknowns show unlock criteria at 0% confidence."
-              capabilities={capabilities}
-            />
-
             <AdminPanel
-              title="Manual deposit / payment"
-              subtitle="Pending evidence until an admin reconciles it"
+              title="Add a payment"
+              subtitle="For cash, Zelle and anything outside Stripe."
             >
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  placeholder="Amount USD"
-                  className="rounded-lg border border-stone/40 bg-charcoal px-3 py-2 text-sm text-cream"
+                  placeholder="Amount in dollars"
+                  aria-label="Amount in dollars"
+                  inputMode="decimal"
+                  className=" border border-stone/40 bg-charcoal px-3 py-2 text-sm text-cream"
                 />
                 <input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Customer email"
-                  className="rounded-lg border border-stone/40 bg-charcoal px-3 py-2 text-sm text-cream"
+                  placeholder="Client email"
+                  aria-label="Client email"
+                  className=" border border-stone/40 bg-charcoal px-3 py-2 text-sm text-cream"
                 />
                 <input
                   value={desc}
                   onChange={(e) => setDesc(e.target.value)}
-                  placeholder="Description"
-                  className="rounded-lg border border-stone/40 bg-charcoal px-3 py-2 text-sm text-cream"
+                  placeholder="What it was for"
+                  aria-label="What it was for"
+                  className=" border border-stone/40 bg-charcoal px-3 py-2 text-sm text-cream"
                 />
               </div>
               <WorkspaceButton variant="primary" onClick={() => void addManual()} className="mt-3">
@@ -374,26 +197,18 @@ export default function FinancialCenterPage() {
             </AdminPanel>
 
             <AdminPanel
-              title="Payment evidence ledger"
-              subtitle={
-                filtered.length > 0
-                  ? `${filtered.length} shown · verification shown per row`
-                  : summary?.hasPayments
-                    ? "No rows match filters"
-                    : "No settled payments yet · Unknown"
-              }
+              title="All payments"
+               subtitle={filtered.length ? `${filtered.length} shown` : undefined}
             >
               <WorkspaceToolbar
                 search={q}
                 onSearch={setQ}
-                searchPlaceholder="Search email, description…"
+                searchPlaceholder="Search payments"
               />
               {filtered.length === 0 ? (
                 <WorkspaceEmpty
-                  title="No payment rows"
-                  detail="Connect Stripe webhooks or record manual evidence for reconciliation."
-                  actionHref="/admin/qa"
-                  actionLabel="Executive QA"
+                  title="No payments yet"
+                  detail="Payments show here as they come in, or when you add one above."
                 />
               ) : (
                 <ul className="divide-y divide-stone/15">
@@ -405,8 +220,8 @@ export default function FinancialCenterPage() {
                       <div>
                         <p className="text-cream">
                           ${p.amount.toLocaleString()}{" "}
-                          <span className="text-xs text-muted uppercase">{p.status}</span>
-                          <span className="ml-2 text-xs text-muted uppercase">
+                          <span className="text-xs text-muted ">{p.status}</span>
+                          <span className="ml-2 text-xs text-muted ">
                             {p.verificationStatus}
                           </span>
                         </p>
@@ -421,7 +236,7 @@ export default function FinancialCenterPage() {
                               variant="secondary"
                               onClick={() => void reconcile(p.id, "verified")}
                             >
-                              Reconcile
+                              Confirm
                             </WorkspaceButton>
                             <WorkspaceButton
                               variant="ghost"
