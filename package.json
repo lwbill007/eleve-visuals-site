@@ -14,7 +14,7 @@
     "db:setup": "prisma migrate deploy && prisma db seed",
     "db:studio": "prisma studio",
     "db:health": "tsx scripts/db-health-check.ts",
-    "verify": "tsc --noEmit && next lint && tsx scripts/admin-truth-security.test.ts && tsx scripts/gallery-security.test.ts && tsx scripts/booking-lifecycle.test.ts && tsx scripts/pricing-consistency.test.ts && tsx scripts/content-backward-compat.test.ts && tsx scripts/seasonal-campaigns.test.ts && tsx scripts/volume-applications.test.ts && tsx scripts/rate-limit-retry.test.ts && tsx scripts/vol-tiers.test.ts && tsx scripts/eleve-foundation.test.ts",
+    "verify": "tsc --noEmit && next lint && tsx scripts/admin-truth-security.test.ts && tsx scripts/gallery-security.test.ts && tsx scripts/booking-lifecycle.test.ts && tsx scripts/pricing-consistency.test.ts && tsx scripts/content-backward-compat.test.ts && tsx scripts/seasonal-campaigns.test.ts && tsx scripts/volume-applications.test.ts && tsx scripts/rate-limit-retry.test.ts && tsx scripts/vol-tiers.test.ts && tsx scripts/eleve-foundation.test.ts && tsx scripts/casting.test.ts",
     "test:admin-truth-security": "tsx scripts/admin-truth-security.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",

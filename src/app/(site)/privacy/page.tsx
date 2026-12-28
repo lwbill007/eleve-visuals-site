@@ -66,9 +66,9 @@ export default async function PrivacyPage() {
           To respond to your inquiry, prepare quotes and bookings, review Sessions, talent, casting and Muse applications,
           contact people in the talent network about future casting,
           deliver your images and project files, send related emails (such as confirmations and
-          replies), keep our records, protect the site from spam, and improve the website. We
-          may use AI-assisted tools inside our private admin to help summarize inquiries and
-          draft replies; a person at ÉLEVÉ reviews every decision and message.
+          replies), keep our records, protect the site from spam, and improve the website. For
+          casting, we keep a private record of the roles we consider you for, any invitation
+          we send you, and your answer. A person at ÉLEVÉ makes every casting decision.
         </>
       ),
     },
@@ -80,9 +80,8 @@ export default async function PrivacyPage() {
           cross-context behavioral advertising. We share it only with service providers that
           help run this website and our business, under their own privacy and security terms:
           website hosting and file storage (Vercel), our database provider, email delivery
-          (Resend), email forwarding and DNS (Cloudflare), website analytics (Google
-          Analytics), and an AI model provider used for the admin tools described above. We may
-          also disclose information if required by law.
+          (Resend), email forwarding and DNS (Cloudflare), and website analytics (Google
+          Analytics). We may also disclose information if required by law.
         </>
       ),
     },

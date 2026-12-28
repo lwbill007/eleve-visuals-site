@@ -84,22 +84,23 @@ model SiteContent {
 }
 
 model Submission {
-  id              String                 @id @default(cuid())
-  idempotencyKey  String?                @unique
-  type            String
-  data            String
-  status          String                 @default("new")
-  notes           String                 @default("")
-  read            Boolean                @default(false)
-  starred         Boolean                @default(false)
-  sessionVolumeId String?
-  ipAddress       String                 @default("")
-  userAgent       String                 @default("")
-  contactEmail    String                 @default("")
-  readAt          DateTime?
-  createdAt       DateTime               @default(now())
-  updatedAt       DateTime               @updatedAt
-  aiEvaluation    ApplicationEvaluation?
+  id                String                 @id @default(cuid())
+  idempotencyKey    String?                @unique
+  type              String
+  data              String
+  status            String                 @default("new")
+  notes             String                 @default("")
+  read              Boolean                @default(false)
+  starred           Boolean                @default(false)
+  sessionVolumeId   String?
+  ipAddress         String                 @default("")
+  userAgent         String                 @default("")
+  contactEmail      String                 @default("")
+  readAt            DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  aiEvaluation      ApplicationEvaluation?
+  castingCandidates CastingCandidate[]
 
   @@index([type, status])
   @@index([type, createdAt])
@@ -109,6 +110,36 @@ model Submission {
   @@index([sessionVolumeId, type])
   @@index([starred, type])
   @@index([contactEmail])
+}
+
+/// One person considered for one role in one ÉLEVÉ Originals production.
+/// Productions and roles live in SiteContent ("originals"), so they are referenced by id only.
+model CastingCandidate {
+  id            String     @id @default(cuid())
+  submissionId  String
+  submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  productionId  String
+  roleId        String
+  stage         String     @default("shortlisted")
+  notes         String     @default("")
+  /// Part of the private link. Clearing it switches the link off.
+  inviteKey     String     @default("")
+  inviteMessage String     @default("")
+  /// Last day to answer, YYYY-MM-DD, Pacific time.
+  replyBy       String     @default("")
+  invitedAt     DateTime?
+  emailedAt     DateTime?
+  /// "", "yes" or "no"
+  response      String     @default("")
+  responseNote  String     @default("")
+  respondedAt   DateTime?
+  replySeen     Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([submissionId, productionId, roleId])
+  @@index([productionId, stage])
+  @@index([replySeen])
 }
 
 /// Persisted, auditable AI evaluation for a session application.

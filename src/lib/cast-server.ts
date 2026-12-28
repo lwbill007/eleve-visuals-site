@@ -1,3 +1,4 @@
+import { getProductions } from "./content";
 import { prisma } from "./db";
 import { mapCastMember, castDisplayName, CAST_ROLE_LABELS } from "./cast";
 import type { CastAppearance, CastAward, CastMemberDTO, CastRole } from "./types";
@@ -94,6 +95,17 @@ export interface CastProfile {
   futureCollaborations: string;
   isAlumni: boolean;
   volumes: CastProfileVolume[];
+  /** Credits in published Originals productions that link to this profile. */
+  productions: { title: string; slug: string; role: string; poster: string | null }[];
+}
+
+/** Every cast or crew credit in a published Originals production that links to a profile. */
+async function getLinkedCredits() {
+  return (await getProductions()).filter((p) => p.published).flatMap((p) =>
+    [...p.cast, ...p.credits].filter((c) => c.profileSlug).map((c) => ({
+      profileSlug: c.profileSlug, title: p.title, slug: p.slug, role: c.role, poster: p.poster || p.banner,
+    }))
+  );
 }
 
 function firstNonEmpty(values: string[]): string {
@@ -118,6 +130,7 @@ export async function getCastProfile(slug: string): Promise<CastProfile | null> 
   if (!rows.some((r) => r.enableProfile)) return null;
 
   const members = rows.map(mapCastMember);
+  const credits = (await getLinkedCredits()).filter((c) => c.profileSlug === slug);
 
   const photos = [
     ...members.map((m) => m.profilePhoto).filter((p): p is string => !!p),
@@ -148,6 +161,7 @@ export async function getCastProfile(slug: string): Promise<CastProfile | null> 
       role: mapCastMember(row).role,
       poster: row.volume.posterImage || row.volume.bannerImage,
     })),
+    productions: credits.map(({ title, slug, role, poster }) => ({ title, slug, role, poster })),
   };
 }
 
@@ -208,6 +222,11 @@ export async function getAlumniDirectory(): Promise<AlumniEntry[]> {
         profileEnabled: member.enableProfile,
       });
     }
+  }
+
+  for (const credit of await getLinkedCredits()) {
+    const entry = map.get(credit.profileSlug);
+    if (entry && !entry.volumes.includes(credit.title)) entry.volumes.push(credit.title);
   }
 
   return [...map.values()];

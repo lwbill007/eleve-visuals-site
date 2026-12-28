@@ -14,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         // /gallery/ and /b/ are private client deliveries. The pages are also
         // noindex at the document level; this is the belt to that's braces, and
         // it keeps client names out of crawl logs entirely.
-        disallow: ["/admin/", "/api/", "/login", "/gallery/", "/b/"],
+        disallow: ["/admin/", "/api/", "/login", "/gallery/", "/b/", "/invitation/"],
       },
     ],
     sitemap: `${base}/sitemap.xml`,

@@ -133,6 +133,7 @@ export const CREATIVE_STATUSES: Record<CreativeType, { id: string; label: string
     { id: "new", label: "Application received" },
     { id: "under_review", label: "Under review" },
     { id: "shortlisted", label: "Shortlisted" },
+    { id: "invited", label: "Invitation sent" },
     { id: "audition", label: "Audition or interview" },
     { id: "confirmed", label: "Role confirmed" },
     { id: "completed", label: "Production completed" },

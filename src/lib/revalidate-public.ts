@@ -27,6 +27,8 @@ export function revalidateCastPages(castSlug?: string) {
 }
 
 export function revalidateOriginalsPages() {
+  revalidatePath("/talent/[slug]", "page");
+  revalidatePath("/alumni");
   revalidatePath("/");
   revalidatePath("/originals");
   revalidatePath("/originals/[slug]", "page");

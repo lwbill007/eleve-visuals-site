@@ -80,9 +80,16 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const { key, value } = body as { key?: string; value?: unknown };
+    const { key, value, base } = body as { key?: string; value?: unknown; base?: unknown };
     if (!key || !(key in contentSetters)) {
       return NextResponse.json({ error: "Invalid content key" }, { status: 400 });
+    }
+
+    if (key === "originals" && base !== undefined && JSON.stringify(base) !== JSON.stringify(await getProductions())) {
+      return NextResponse.json(
+        { error: "Productions changed since you opened this page. Copy anything you need, then refresh.", path: [] },
+        { status: 409 }
+      );
     }
 
     const setter = contentSetters[key as keyof typeof contentSetters];

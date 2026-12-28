@@ -48,6 +48,8 @@ function Rows<T extends object>({ title, rows, fields, blank, onChange }: {
 export default function AdminOriginalsPage() {
   const { toast } = useAdminToast();
   const [items, setItems] = useState<Production[] | null>(null);
+  /** What was on the server when this page loaded, so a credit published meanwhile is not overwritten. */
+  const [loaded, setLoaded] = useState<Production[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -57,7 +59,7 @@ export default function AdminOriginalsPage() {
   useEffect(() => {
     adminFetch("/api/admin/content?key=originals")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("load failed"))))
-      .then((body: { value: Production[] }) => setItems(body.value))
+      .then((body: { value: Production[] }) => { setItems(body.value); setLoaded(body.value); })
       .catch(() => setLoadError(true));
   }, []);
 
@@ -92,9 +94,12 @@ export default function AdminOriginalsPage() {
       const res = await adminFetch("/api/admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: "originals", value: items }),
+        body: JSON.stringify({ key: "originals", value: items, base: loaded }),
       });
       if (res.ok) {
+        const fresh = (await adminFetch("/api/admin/content?key=originals").then((r) => r.json())) as { value: Production[] };
+        setItems(fresh.value);
+        setLoaded(fresh.value);
         setDirty(false);
         setMessage("Saved.");
         toast("Originals saved.");
@@ -117,8 +122,8 @@ export default function AdminOriginalsPage() {
       <AdminPageHeader title="Productions" description="Films, editorials and documentaries, with their roles and credits." />
       <p className="mb-6 max-w-2xl text-sm text-fog">
         Productions appear on the site only when Published is on. Volumes of ÉLEVÉ Sessions show in the same library and are edited in{" "}
-        <Link href="/admin/sessions" className="text-accent hover:underline">Volumes</Link>. Casting applications arrive in the{" "}
-        <Link href="/admin/submissions?type=casting" className="text-accent hover:underline">inbox</Link>.
+        <Link href="/admin/sessions" className="text-accent hover:underline">Volumes</Link>. Once a production has roles, find and invite people in{" "}
+        <Link href="/admin/casting" className="text-accent hover:underline">Casting</Link>.
       </p>
       <button
         type="button"
@@ -170,8 +175,8 @@ export default function AdminOriginalsPage() {
                 <AdminField label="Poster description" hint="For screen readers"><AdminInput value={p.posterAlt} onChange={(e) => patch(p.id, { posterAlt: e.target.value })} /></AdminField>
                 <Rows title="Cast" rows={p.cast} blank={() => ({ name: "", role: "", profileSlug: "" })} onChange={(cast) => patch(p.id, { cast })}
                   fields={[{ key: "name", label: "Name" }, { key: "role", label: "Character or part" }, { key: "profileSlug", label: "Profile address (optional)" }]} />
-                <Rows title="Crew and credits" rows={p.credits} blank={() => ({ name: "", role: "" })} onChange={(credits) => patch(p.id, { credits })}
-                  fields={[{ key: "name", label: "Name" }, { key: "role", label: "Credit" }]} />
+                <Rows title="Crew and credits" rows={p.credits} blank={() => ({ name: "", role: "", profileSlug: "" })} onChange={(credits) => patch(p.id, { credits })}
+                  fields={[{ key: "name", label: "Name" }, { key: "role", label: "Credit" }, { key: "profileSlug", label: "Profile address (optional)" }]} />
                 <GalleryUpload label="Stills" images={p.gallery} onChange={(gallery) => patch(p.id, { gallery })} />
                 <GalleryUpload label="Behind the scenes" images={p.bts} onChange={(bts) => patch(p.id, { bts })} />
                 <AdminField label="Related productions" hint="Web addresses, separated by commas. Empty shows others of the same type.">

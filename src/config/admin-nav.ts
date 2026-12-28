@@ -35,8 +35,8 @@ export const ADMIN_NAV: AdminNavSection[] = [
   {
     label: "Talent",
     items: [
-      { label: "Talent network", href: "/admin/submissions?type=talent", also: "applications crew actors" },
-      { label: "Casting", href: "/admin/submissions?type=casting", also: "applications roles" },
+      { label: "Casting", href: "/admin/casting", also: "roles board shortlist invitations" },
+      { label: "People", href: "/admin/casting/people", also: "talent network applications crew actors models search" },
       { label: "Muse", href: "/admin/submissions?type=muse", also: "applications program" },
     ],
   },

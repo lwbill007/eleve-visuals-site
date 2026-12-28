@@ -25,6 +25,7 @@ const LIMITS: Record<string, number> = {
   "submit:talent": 10,
   "submit:casting": 10,
   "submit:muse": 10,
+  "casting:reply": 30,
   "submit:session-upload": 40,
   "auth:login": 10,
   "analytics:pageview": 120,

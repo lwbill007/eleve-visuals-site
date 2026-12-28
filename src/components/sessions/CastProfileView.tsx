@@ -10,6 +10,7 @@ export function CastProfileView({ profile: p }: { profile: CastProfile }) {
   const back = p.isAlumni ? { href: "/alumni", label: "Alumni" } : { href: "/originals/sessions", label: "ÉLEVÉ Sessions" };
   const links = castLinks(p);
   const photos = p.photos.filter((src) => src !== p.coverPhoto);
+  const seenIn = [...p.productions, ...p.volumes.map((v) => ({ ...v, role: CAST_ROLE_LABELS[v.role] }))];
   return (
     <>
       <section className="section-padding pt-32! md:pt-40!">
@@ -37,18 +38,18 @@ export function CastProfileView({ profile: p }: { profile: CastProfile }) {
         </div>
       </section>
 
-      {p.volumes.length > 0 ? (
+      {seenIn.length > 0 ? (
         <section className="section-padding bg-cream text-ink">
           <div className="container-wide">
             <h2 className="display-lg mb-12">Seen in</h2>
             <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {p.volumes.map((v) => (
+              {seenIn.map((v) => (
                 <li key={`${v.slug}-${v.role}`}>
                   <Link href={`/originals/${v.slug}`} className="group block">
                     <ProductionPoster src={v.poster} alt="" title={v.title} sizes="(max-width: 640px) 100vw, 33vw" />
                     <span className="mt-4 flex items-baseline justify-between gap-4">
                       <span className="font-display text-3xl group-hover:underline group-hover:decoration-1 group-hover:underline-offset-8 md:text-4xl">{v.title}</span>
-                      <span>{CAST_ROLE_LABELS[v.role]}</span>
+                      <span>{v.role}</span>
                     </span>
                   </Link>
                 </li>

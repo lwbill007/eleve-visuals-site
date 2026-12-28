@@ -32,6 +32,7 @@ function kind(type: string) {
 function href(type: string, id: string) {
   if (type === "booking") return bookingDetailHref(id);
   if (type === "session") return `/admin/applications?focus=${id}`;
+  if (isCreativeType(type)) return `/admin/casting/people/${id}`;
   return `/admin/submissions?type=${type}&focus=${id}`;
 }
 

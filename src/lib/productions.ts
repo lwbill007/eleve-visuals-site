@@ -39,7 +39,7 @@ export const productionSchema = z.object({
   trailerUrl: media,
   filmUrl: media,
   cast: z.array(z.object({ name: z.string().trim().min(1).max(120), role: str(120), profileSlug: str(100) })).max(200).default([]),
-  credits: z.array(z.object({ name: z.string().trim().min(1).max(160), role: str(120) })).max(200).default([]),
+  credits: z.array(z.object({ name: z.string().trim().min(1).max(160), role: str(120), profileSlug: str(100) })).max(200).default([]),
   gallery: z.array(media).max(100).default([]),
   bts: z.array(media).max(100).default([]),
   related: z.array(z.string().max(100)).max(12).default([]),
